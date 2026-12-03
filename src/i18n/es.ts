@@ -4,8 +4,8 @@ import type { Content } from './types';
  * Spanish — the default language and the one the brief is written in.
  *
  * Every claim traces to `docs/brief-globin.md`. Where the brief supplies the
- * wording (§9 gives the hero verbatim, §7 the engagement note), it is used as
- * written rather than paraphrased.
+ * wording (the chosen tagline is the hero headline, §9 the standfirst, §7 the
+ * engagement note), it is used as written rather than paraphrased.
  */
 export const es: Content = {
   htmlLang: 'es',
@@ -24,22 +24,13 @@ export const es: Content = {
     { label: 'Preguntas', href: '#preguntas' },
   ],
 
-  sections: [
-    { label: 'Inicio', href: '#inicio' },
-    { label: 'Enfoque', href: '#enfoque' },
-    { label: 'Servicios', href: '#servicios' },
-    { label: 'Compromisos', href: '#diferenciadores' },
-    { label: 'Proceso', href: '#proceso' },
-    { label: 'Modalidades', href: '#modalidades' },
-    { label: 'Preguntas', href: '#preguntas' },
-    { label: 'Contacto', href: '#contacto' },
-  ],
 
   actions: {
     primary: 'Cuéntanos tu proyecto',
     whatsapp: 'Hablar por WhatsApp',
     email: 'Escribirnos por correo',
     services: 'Conocer nuestros servicios',
+    quote: 'Solicitar una cotización',
     skipToContent: 'Saltar al contenido',
     menu: 'Menú',
     closeMenu: 'Cerrar',
@@ -51,7 +42,7 @@ export const es: Content = {
       left: 'Software y soluciones tecnológicas',
       right: 'Clientes en cualquier país',
     },
-    headline: 'Soluciones digitales con <em>ingenio</em> para hacer crecer tu negocio',
+    lines: ['Ingenio digital para', 'problemas reales'],
     standfirst:
       'En Globin diseñamos y desarrollamos software, aplicaciones móviles, automatizaciones y soluciones cloud adaptadas a las necesidades reales de tu empresa.',
   },
@@ -217,6 +208,7 @@ export const es: Content = {
         id: 'acompanamiento',
         kicker: 'Modalidad B',
         name: 'Acompañamiento mensual',
+        ribbon: 'Mes a mes',
         summary: 'Para cuando la solución ya está viva y necesita evolucionar mes a mes.',
         items: [
           'Mantenimiento',

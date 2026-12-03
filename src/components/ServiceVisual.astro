@@ -1,0 +1,370 @@
+---
+/**
+ * One illustration per service, drawn in SVG: the interface each kind of work
+ * produces, at thumbnail scale — a back-office dashboard, two phones, a shop,
+ * a flow of integrations, a deploy pipeline, a monitoring panel.
+ *
+ * They stand in for the photographs the reference puts in this place, and they
+ * follow the page's rule on content: nothing in them is a claim. Text is drawn
+ * as skeleton bars, charts have no axes or figures, and there are no product
+ * names or logos — a picture of a dashboard with numbers on it is a statistic,
+ * and the brief rules those out.
+ *
+ * Colours are the brand ramp only (ink, bone at low alpha, teal, silver), so
+ * they sit on the dark preview panel as part of it. Two of them move — the
+ * integration flow and the pipeline's live stage — and both are CSS animations
+ * the global reduced-motion rule stops.
+ *
+ * `uid` keeps the one gradient id unique when the same visual is on the page
+ * twice (the desktop preview and the phone row).
+ */
+interface Props {
+  id: string;
+  uid: string;
+  class?: string;
+}
+
+const { id, uid, class: className } = Astro.props;
+const bars = [38, 56, 44, 68, 50, 78, 62, 86, 70, 94];
+---
+
+<svg
+  viewBox="0 0 480 320"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+  class:list={['service-visual h-auto w-full', className]}
+>
+  {
+    id === 'software-a-medida' && (
+      <g>
+        <rect x="0.5" y="0.5" width="479" height="319" rx="16" class="fill-ink-800 stroke-bone/10" />
+        <circle cx="22" cy="20" r="4" class="fill-bone/20" />
+        <circle cx="36" cy="20" r="4" class="fill-bone/20" />
+        <circle cx="50" cy="20" r="4" class="fill-bone/20" />
+        <line x1="0" y1="40" x2="480" y2="40" class="stroke-bone/10" />
+
+        <rect x="12" y="52" width="94" height="256" rx="10" class="fill-bone/[0.03]" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <>
+            {i === 1 && <rect x="18" y={62 + i * 30} width="82" height="24" rx="7" class="fill-brand-accent/15" />}
+            <rect
+              x="28"
+              y={70 + i * 30}
+              width={[52, 60, 44, 56, 40, 50][i]}
+              height="8"
+              rx="4"
+              class={i === 1 ? 'fill-brand-accent' : 'fill-bone/20'}
+            />
+          </>
+        ))}
+
+        {[0, 1, 2].map((i) => (
+          <g>
+            <rect x={120 + i * 118} y="52" width="106" height="66" rx="10" class="fill-bone/[0.04] stroke-bone/10" />
+            <rect x={132 + i * 118} y="66" width="44" height="6" rx="3" class="fill-bone/20" />
+            <rect
+              x={132 + i * 118}
+              y="82"
+              width={[64, 52, 58][i]}
+              height="14"
+              rx="5"
+              class={i === 0 ? 'fill-brand-accent' : 'fill-bone/45'}
+            />
+            <rect x={132 + i * 118} y="102" width="30" height="5" rx="2.5" class="fill-bone/15" />
+          </g>
+        ))}
+
+        <rect x="120" y="130" width="342" height="112" rx="10" class="fill-bone/[0.04] stroke-bone/10" />
+        {bars.map((h, i) => (
+          <rect
+            x={138 + i * 31.5}
+            y={230 - h}
+            width="16"
+            height={h}
+            rx="4"
+            class={i >= 8 ? 'fill-brand-accent' : 'fill-brand-accent/30'}
+          />
+        ))}
+
+        {[0, 1, 2].map((i) => (
+          <g>
+            <circle cx="132" cy={262 + i * 18} r="4" class="fill-bone/20" />
+            <rect x="144" y={259 + i * 18} width={[120, 96, 108][i]} height="6" rx="3" class="fill-bone/25" />
+            <rect x="300" y={259 + i * 18} width="60" height="6" rx="3" class="fill-bone/15" />
+            <rect
+              x="412"
+              y={257 + i * 18}
+              width="40"
+              height="10"
+              rx="5"
+              class={i === 0 ? 'fill-brand-accent/60' : 'fill-brand-accent/20'}
+            />
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'aplicaciones-moviles' && (
+      <g>
+        <g transform="rotate(9 330 170)">
+          <rect x="262" y="28" width="148" height="280" rx="26" class="fill-ink-800 stroke-bone/10" />
+          <rect x="270" y="36" width="132" height="264" rx="20" class="fill-ink-900" />
+          <rect x="284" y="60" width="60" height="8" rx="4" class="fill-bone/35" />
+          {[0, 1, 2, 3].map((i) => (
+            <rect
+              x={284 + (i % 2) * 56}
+              y={82 + Math.floor(i / 2) * 64}
+              width="48"
+              height="54"
+              rx="10"
+              class={i === 1 ? 'fill-brand-accent/70' : 'fill-bone/[0.07]'}
+            />
+          ))}
+          <rect x="284" y="218" width="104" height="8" rx="4" class="fill-bone/20" />
+          <rect x="284" y="234" width="72" height="8" rx="4" class="fill-bone/10" />
+        </g>
+
+        <rect x="96" y="10" width="164" height="300" rx="28" class="fill-ink-800 stroke-bone/15" />
+        <rect x="104" y="18" width="148" height="284" rx="21" class="fill-ink-950" />
+        <rect x="153" y="26" width="50" height="8" rx="4" class="fill-ink-800" />
+        <rect x="118" y="50" width="70" height="9" rx="4.5" class="fill-bone/45" />
+        <circle cx="236" cy="54" r="9" class="fill-brand-accent/40" />
+
+        <rect x="116" y="72" width="124" height="74" rx="14" class="fill-brand-accent" />
+        <rect x="128" y="88" width="56" height="7" rx="3.5" class="fill-ink-950/35" />
+        <rect x="128" y="102" width="88" height="11" rx="5" class="fill-ink-950/70" />
+        <rect x="128" y="124" width="38" height="12" rx="6" class="fill-ink-950" />
+
+        {[0, 1, 2].map((i) => (
+          <g>
+            <circle cx="131" cy={174 + i * 32} r="11" class="fill-bone/10" />
+            <circle cx="131" cy={174 + i * 32} r="4" class={i === 0 ? 'fill-brand-accent' : 'fill-bone/30'} />
+            <rect x="150" y={167 + i * 32} width={[72, 60, 66][i]} height="7" rx="3.5" class="fill-bone/40" />
+            <rect x="150" y={179 + i * 32} width={[48, 54, 40][i]} height="6" rx="3" class="fill-bone/15" />
+          </g>
+        ))}
+
+        <line x1="104" y1="268" x2="252" y2="268" class="stroke-bone/10" />
+        {[0, 1, 2, 3].map((i) => (
+          <circle cx={136 + i * 28} cy="285" r="4.5" class={i === 0 ? 'fill-brand-accent' : 'fill-bone/25'} />
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'web-ecommerce' && (
+      <g>
+        <rect x="0.5" y="0.5" width="479" height="319" rx="16" class="fill-ink-800 stroke-bone/10" />
+        <circle cx="22" cy="20" r="4" class="fill-bone/20" />
+        <circle cx="36" cy="20" r="4" class="fill-bone/20" />
+        <circle cx="50" cy="20" r="4" class="fill-bone/20" />
+        <rect x="80" y="11" width="240" height="18" rx="9" class="fill-bone/[0.06]" />
+        <circle cx="93" cy="20" r="3.5" class="fill-brand-accent" />
+        <rect x="104" y="17" width="110" height="6" rx="3" class="fill-bone/20" />
+        <circle cx="452" cy="20" r="11" class="fill-brand-accent/20" />
+        <path d="M446 17h12l-1.5 7h-9z" class="stroke-brand-accent" stroke-width="1.6" stroke-linejoin="round" />
+        <circle cx="460" cy="12" r="4.5" class="fill-brand-accent" />
+        <line x1="0" y1="40" x2="480" y2="40" class="stroke-bone/10" />
+
+        <rect x="16" y="54" width="448" height="100" rx="12" class="fill-brand-mid" />
+        <rect x="36" y="76" width="160" height="13" rx="5" class="fill-bone/85" />
+        <rect x="36" y="98" width="118" height="8" rx="4" class="fill-bone/40" />
+        <rect x="36" y="120" width="78" height="20" rx="10" class="fill-brand-accent" />
+        <circle cx="392" cy="104" r="38" class="fill-brand-accent/25" />
+        <circle cx="392" cy="104" r="22" class="fill-brand-accent/70" />
+        <circle cx="384" cy="96" r="7" class="fill-bone/50" />
+
+        {[0, 1, 2].map((i) => (
+          <g>
+            <rect x={16 + i * 152} y="168" width="144" height="138" rx="12" class="fill-bone/[0.04] stroke-bone/10" />
+            <rect x={24 + i * 152} y="176" width="128" height="66" rx="8" class="fill-bone/[0.06]" />
+            {i === 0 && <circle cx={88 + i * 152} cy="209" r="20" class="fill-brand-spark/35" />}
+            {i === 1 && <rect x={68 + i * 152} y="189" width="40" height="40" rx="10" class="fill-brand-accent/45" />}
+            {i === 2 && <path d={`M${88 + i * 152} 187 l22 40 h-44z`} class="fill-brand-spark/30" />}
+            <rect x={26 + i * 152} y="254" width="86" height="7" rx="3.5" class="fill-bone/40" />
+            <rect x={26 + i * 152} y="270" width="42" height="9" rx="4.5" class="fill-brand-accent" />
+            <circle cx={140 + i * 152} cy="286" r="10" class="fill-bone/10" />
+            <path
+              d={`M${140 + i * 152} 281v10M${135 + i * 152} 286h10`}
+              class="stroke-bone/70"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'automatizacion' && (
+      <g>
+        {[70, 160, 250].map((y) => (
+          <>
+            <path d={`M130 ${y} C 168 ${y} 166 160 198 160`} class="stroke-bone/10" stroke-width="2" />
+            <path d={`M130 ${y} C 168 ${y} 166 160 198 160`} class="flow-dash stroke-brand-accent/70" stroke-width="2" />
+          </>
+        ))}
+        {[105, 215].map((y) => (
+          <>
+            <path d={`M282 160 C 316 160 316 ${y} 350 ${y}`} class="stroke-bone/10" stroke-width="2" />
+            <path d={`M282 160 C 316 160 316 ${y} 350 ${y}`} class="flow-dash stroke-brand-accent/70" stroke-width="2" />
+          </>
+        ))}
+
+        {[40, 130, 220].map((y, i) => (
+          <g>
+            <rect x="20" y={y} width="110" height="60" rx="12" class="fill-ink-800 stroke-bone/10" />
+            <rect x="32" y={y + 16} width="28" height="28" rx="8" class="fill-bone/[0.08]" />
+            {i === 0 && <rect x="39" y={y + 23} width="14" height="14" rx="2" class="stroke-bone/50" stroke-width="1.6" />}
+            {i === 1 && <path d={`M39 ${y + 24}h14v12h-14z M39 ${y + 24}l7 6 7-6`} class="stroke-bone/50" stroke-width="1.6" stroke-linejoin="round" />}
+            {i === 2 && <path d={`M40 ${y + 36}v-6M46 ${y + 36}v-10M52 ${y + 36}v-14`} class="stroke-bone/50" stroke-width="2" stroke-linecap="round" />}
+            <rect x="70" y={y + 20} width="46" height="7" rx="3.5" class="fill-bone/40" />
+            <rect x="70" y={y + 34} width="32" height="6" rx="3" class="fill-bone/15" />
+          </g>
+        ))}
+
+        <circle cx="240" cy="160" r="48" class="fill-brand-core stroke-brand-accent/40" />
+        <circle cx="240" cy="160" r="28" class="fill-brand-accent" />
+        <path
+          d="M228 154h22l-6-6M252 166h-22l6 6"
+          class="stroke-ink-950"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+
+        {[75, 185].map((y) => (
+          <g>
+            <rect x="350" y={y} width="110" height="60" rx="12" class="fill-ink-800 stroke-bone/10" />
+            <circle cx="374" cy={y + 30} r="11" class="fill-brand-accent/20" />
+            <path
+              d={`M369 ${y + 30}l4 4 7-8`}
+              class="stroke-brand-accent"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <rect x="394" y={y + 20} width="52" height="7" rx="3.5" class="fill-bone/40" />
+            <rect x="394" y={y + 34} width="36" height="6" rx="3" class="fill-bone/15" />
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'cloud-devops' && (
+      <g>
+        <line x1="50" y1="56" x2="430" y2="56" class="stroke-bone/10" stroke-width="2" />
+        <line x1="50" y1="56" x2="329" y2="56" class="stroke-brand-accent" stroke-width="2" />
+        {[50, 143, 236].map((x) => (
+          <g>
+            <circle cx={x} cy="56" r="14" class="fill-brand-accent" />
+            <path
+              d={`M${x - 6} 56l4 4 8-9`}
+              class="stroke-ink-950"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <rect x={x - 20} y="82" width="40" height="6" rx="3" class="fill-bone/20" />
+          </g>
+        ))}
+        <circle cx="329" cy="56" r="14" class="pulse-ring fill-brand-accent/30" />
+        <circle cx="329" cy="56" r="14" class="fill-brand-core stroke-brand-accent" stroke-width="2" />
+        <circle cx="329" cy="56" r="5" class="fill-brand-accent" />
+        <rect x="309" y="82" width="40" height="6" rx="3" class="fill-brand-accent/60" />
+        <circle cx="430" cy="56" r="14" class="fill-bone/[0.06] stroke-bone/15" />
+        <rect x="410" y="82" width="40" height="6" rx="3" class="fill-bone/10" />
+
+        {[0, 1, 2].map((s) => (
+          <g>
+            <rect x={30 + s * 145} y="118" width="130" height="192" rx="14" class="fill-ink-800 stroke-bone/10" />
+            <rect x={44 + s * 145} y="132" width="54" height="7" rx="3.5" class="fill-bone/35" />
+            {[0, 1, 2].map((r) =>
+              s === 2 && r === 2 ? (
+                <rect
+                  x={44 + s * 145}
+                  y={154 + r * 48}
+                  width="102"
+                  height="38"
+                  rx="9"
+                  class="stroke-brand-accent/60"
+                  stroke-dasharray="4 5"
+                  stroke-width="1.5"
+                />
+              ) : (
+                <g>
+                  <rect x={44 + s * 145} y={154 + r * 48} width="102" height="38" rx="9" class="fill-bone/[0.05]" />
+                  <circle cx={60 + s * 145} cy={173 + r * 48} r="4.5" class="fill-brand-accent" />
+                  <rect x={72 + s * 145} y={170 + r * 48} width={[52, 44, 60][r]} height="6" rx="3" class="fill-bone/25" />
+                </g>
+              ),
+            )}
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    id === 'soporte-evolucion' && (
+      <g>
+        <defs>
+          <linearGradient id={`area-${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color: var(--color-brand-accent); stop-opacity: 0.35" />
+            <stop offset="1" style="stop-color: var(--color-brand-accent); stop-opacity: 0" />
+          </linearGradient>
+        </defs>
+        <rect x="0.5" y="0.5" width="479" height="319" rx="16" class="fill-ink-800 stroke-bone/10" />
+        <rect x="22" y="22" width="92" height="9" rx="4.5" class="fill-bone/40" />
+        <rect x="374" y="17" width="84" height="20" rx="10" class="fill-brand-accent/15" />
+        <circle cx="389" cy="27" r="4" class="fill-brand-accent" />
+        <rect x="399" y="24" width="46" height="6" rx="3" class="fill-brand-accent/70" />
+
+        {[82, 112, 142, 172].map((y) => (
+          <line x1="22" y1={y} x2="458" y2={y} class="stroke-bone/[0.06]" />
+        ))}
+        {[198, 330].map((x) => (
+          <g>
+            <line x1={x} y1="60" x2={x} y2="194" class="stroke-brand-spark/40" stroke-dasharray="3 4" />
+            <rect x={x - 5} y="54" width="10" height="10" rx="2" transform={`rotate(45 ${x} 59)`} class="fill-brand-spark/70" />
+          </g>
+        ))}
+        <path
+          d="M22 170 C 60 164 76 150 112 154 S 168 146 198 132 S 262 140 290 120 S 360 108 390 102 S 440 86 458 80 L458 194 L22 194 Z"
+          fill={`url(#area-${uid})`}
+        />
+        <path
+          d="M22 170 C 60 164 76 150 112 154 S 168 146 198 132 S 262 140 290 120 S 360 108 390 102 S 440 86 458 80"
+          class="stroke-brand-accent"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        />
+        <circle cx="458" cy="80" r="11" class="fill-brand-accent/20" />
+        <circle cx="458" cy="80" r="5" class="fill-brand-accent" />
+
+        {[0, 1, 2].map((i) => (
+          <g>
+            <line x1="22" y1={214 + i * 32} x2="458" y2={214 + i * 32} class="stroke-bone/[0.06]" />
+            <circle cx="34" cy={230 + i * 32} r="8" class="fill-brand-accent/20" />
+            <path
+              d={`M30 ${230 + i * 32}l3 3 5-6`}
+              class="stroke-brand-accent"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <rect x="52" y={227 + i * 32} width={[150, 120, 136][i]} height="7" rx="3.5" class="fill-bone/35" />
+            <rect x="380" y={226 + i * 32} width="78" height="9" rx="4.5" class="fill-bone/10" />
+          </g>
+        ))}
+      </g>
+    )
+  }
+</svg>

@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Section from '../components/Section.astro';
 import Marquee from '../components/Marquee.astro';
+import Button from '../components/Button.astro';
+import Asterisk from '../components/Asterisk.astro';
 
 /**
  * Living style guide. It renders the real tokens and the real components, so it
@@ -12,187 +14,150 @@ import Marquee from '../components/Marquee.astro';
  * way: it is a tool for whoever builds the page, not a page for visitors.
  */
 
-const surfaces = [
-  { token: 'ink-950', use: 'Fondo de página', class: 'bg-ink-950' },
-  { token: 'ink-900', use: 'Tarjetas sobre la página', class: 'bg-ink-900' },
-  { token: 'ink-800', use: 'Superficies elevadas y hover', class: 'bg-ink-800' },
-  { token: 'ink-700', use: 'Separadores sobre bloques sólidos', class: 'bg-ink-700' },
+const grounds = [
+  { token: 'paper', use: 'Fondo de página y tarjetas claras', class: 'bg-paper border border-line' },
+  { token: 'mist', use: 'Bloques teñidos, filas, celdas del bento', class: 'bg-mist' },
+  { token: 'mist-deep', use: 'Círculo del botón secundario', class: 'bg-mist-deep' },
+  { token: 'line', use: 'Filetes decorativos', class: 'bg-line' },
+  { token: 'line-strong', use: 'Borde de campos de formulario (3.4:1)', class: 'bg-line-strong' },
+];
+
+const inks = [
+  { token: 'ink-950', use: 'Texto principal y superficies oscuras', class: 'bg-ink-950' },
+  { token: 'slate', use: 'Texto secundario sobre fondo claro', class: 'bg-slate' },
+  { token: 'bone', use: 'Texto sobre superficies oscuras', class: 'bg-bone border border-line' },
+  { token: 'muted', use: 'Texto secundario sobre oscuro', class: 'bg-muted' },
 ];
 
 const brandColours = [
-  { token: 'brand-core', use: 'Verde profundo, base de los degradados', class: 'bg-brand-core' },
-  { token: 'brand-mid', use: 'Tono medio, arranque del degradado del hero', class: 'bg-brand-mid' },
-  { token: 'brand-accent', use: 'El color vibrante: CTA, iconos, nodos', class: 'bg-brand-accent' },
-  { token: 'brand-accent-bright', use: 'Anillo de foco y estados activos', class: 'bg-brand-accent-bright' },
-  { token: 'brand-spark', use: 'Plateado de las cintas: avisos y detalles', class: 'bg-brand-spark' },
-  { token: 'bone', use: 'Texto principal, botones invertidos', class: 'bg-bone' },
-  { token: 'muted', use: 'Texto secundario', class: 'bg-muted' },
+  { token: 'brand-accent', use: 'Relleno: botones, viñetas, puntos. Nunca texto sobre claro', class: 'bg-brand-accent' },
+  { token: 'brand-deep', use: 'El teal como texto sobre claro (6.4:1) y anillo de foco', class: 'bg-brand-deep' },
+  { token: 'brand-accent-bright', use: 'Anillo de foco sobre oscuro', class: 'bg-brand-accent-bright' },
+  { token: 'brand-core · brand-mid', use: 'Degradados de los paneles oscuros', class: 'bg-brand-mid' },
+  { token: 'brand-spark', use: 'Plateado de las cintas: marquesina gigante', class: 'bg-brand-spark' },
+];
+
+const swatchGroups = [
+  { title: 'Fondos y filetes', items: grounds },
+  { title: 'Tinta', items: inks },
+  { title: 'Marca', items: brandColours },
 ];
 
 const motionAttrs = [
-  { attr: 'data-reg="simple|tecnico"', effect: 'Dual register — Dual.astro emits both, CSS shows one' },
-  { attr: 'data-split', effect: 'Headline lines rise out of a clipping mask' },
-  { attr: 'data-reveal="up|fade|scale|left"', effect: 'Enter animation; pair with data-reveal-delay' },
-  { attr: 'data-parallax="12"', effect: 'Scroll-linked drift; value is % of travel' },
-  { attr: 'data-marquee="30"', effect: 'Seamless ticker; track must be duplicated' },
-  { attr: 'data-rail', effect: 'Pinned horizontal scroll section (≥1024px only)' },
-  { attr: 'data-count="120"', effect: 'Number counts up when scrolled into view' },
-  { attr: 'data-autoplay-video', effect: 'Video plays only while on screen' },
+  { attr: 'data-hero-line · data-hero-fade · data-hero-panel', effect: 'Entrada orquestada del hero (la única de la página)' },
+  { attr: 'data-split', effect: 'Las líneas del titular suben desde una máscara' },
+  { attr: 'data-reveal="up|fade|scale|left"', effect: 'Animación de entrada; combinar con data-reveal-delay' },
+  { attr: 'data-parallax="12"', effect: 'Deriva ligada al scroll; el valor es % de recorrido' },
+  { attr: 'data-marquee="30"', effect: 'Cinta continua; la pista debe ir duplicada' },
+  { attr: 'data-rail', effect: 'Sección horizontal fijada (solo ≥1024px)' },
+  { attr: 'data-count="120"', effect: 'El número cuenta al entrar en pantalla' },
+  { attr: 'data-autoplay-video', effect: 'El video solo se reproduce mientras se ve' },
 ];
 ---
 
 <Layout title="Sistema gráfico" description="Guía interna de estilo" noindex>
-  <div class="shell pt-36 pb-8">
-    <p class="eyebrow mb-5">Interno</p>
-    <h1 class="display text-[clamp(2.6rem,7vw,6rem)] text-bone">Sistema<br />gráfico</h1>
-    <p class="mt-6 max-w-xl text-base leading-relaxed text-muted">
-      Tokens, tipografía y componentes reales de la landing. La paleta está
-      muestreada del logo: el teal de la esfera (#389888) y el fondo sobre el que
-      fue renderado (#091016). El logo tiene dos colores y la paleta también.
+  <div class="shell pt-32 pb-4">
+    <p class="label">Interno</p>
+    <h1 class="display mt-6 text-[clamp(2.6rem,7vw,5.5rem)]">Sistema gráfico</h1>
+    <p class="mt-6 max-w-[60ch] text-base leading-relaxed text-slate">
+      Tokens, tipografía y componentes reales de la landing. Dos colores de marca,
+      muestreados del logo: el teal de la esfera y el plateado de las cintas. El
+      fondo sobre el que se renderizó el logo (#091016) es ahora el color de la
+      tinta y de las superficies oscuras.
     </p>
   </div>
 
-  <Section id="color" label="Color" title="Superficies y marca" space="tight">
+  <Section id="color" label="Color" title="Fondos, tinta y marca">
     <div class="space-y-10">
-      <div>
-        <p class="eyebrow mb-4">Superficies</p>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {
-            surfaces.map((item) => (
-              <div class="overflow-hidden rounded-2xl border hairline">
-                <div class:list={['h-24 w-full', item.class]} />
-                <div class="p-4">
-                  <p class="display-tight text-sm text-bone">{item.token}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-muted">{item.use}</p>
+      {
+        swatchGroups.map((group) => (
+          <div>
+            <p class="mb-4 text-sm font-semibold">{group.title}</p>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {group.items.map((item) => (
+                <div class="overflow-hidden rounded-2xl border border-line">
+                  <div class:list={['h-24 w-full', item.class]} />
+                  <div class="p-4">
+                    <p class="text-sm font-semibold">{item.token}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate">{item.use}</p>
+                  </div>
                 </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div>
-        <p class="eyebrow mb-4">Marca y texto</p>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {
-            brandColours.map((item) => (
-              <div class="overflow-hidden rounded-2xl border hairline">
-                <div class:list={['h-24 w-full', item.class]} />
-                <div class="p-4">
-                  <p class="display-tight text-sm text-bone">{item.token}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-muted">{item.use}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
     </div>
   </Section>
 
-  <Section id="tipografia" label="Tipografía" title="Tres voces" space="tight">
-    <div class="space-y-10">
-      <div class="rounded-2xl border hairline p-8">
-        <p class="eyebrow mb-4">.display — titulares</p>
-        <p class="display text-[clamp(2.4rem,6vw,5rem)] text-bone">
-          Newsreader con <em>ingenio</em>
-        </p>
-        <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Serif de lectura, opsz 72 y peso cercano al regular: calma en lugar de
-          la grotesca de siempre, sin volverse cabecera de periódico. Nunca en
-          mayúsculas — eso era de otra marca. El
-          <span class="text-brand-accent">em</span> marca la palabra de marca, no
-          cursiva.
+  <Section id="tipografia" label="Tipografía" title="Una familia, dos voces">
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="rounded-[var(--radius-panel)] bg-mist p-8">
+        <p class="mb-4 text-sm font-semibold">.display — titulares de sección</p>
+        <p class="display text-[clamp(2.2rem,4.6vw,3.75rem)]">Ingenio digital</p>
+        <p class="mt-4 max-w-[52ch] text-sm leading-relaxed text-slate">
+          Plus Jakarta Sans 700, mayúsculas, interlineado 1.02. Solo para títulos
+          cortos: lo que pasa de dos líneas va en .title.
         </p>
       </div>
-      <div class="rounded-2xl border hairline p-8">
-        <p class="eyebrow mb-4">.display-tight — títulos de tarjeta</p>
-        <p class="display-tight text-3xl text-bone">Newsreader opsz 24</p>
-        <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Mismo tipo con el tamaño óptico bajado. Saltarse ese eje es lo que hace
-          que el texto grande se vea flaco y el pequeño, torpe.
-        </p>
-      </div>
-      <div class="rounded-2xl border hairline p-8">
-        <p class="eyebrow mb-4">.eyebrow — etiquetas de sección</p>
-        <p class="max-w-xl text-sm leading-relaxed text-muted">
-          Instrument Sans a peso medio, en minúsculas normales y sin espaciado: la
-          etiqueta se separa del párrafo por peso y color, no por mayúsculas.
-        </p>
-        <p class="mt-3 font-mono text-xs text-bone/60">
-          JetBrains Mono · solo registro técnico: términos de servicio y código.
-        </p>
-      </div>
-      <div class="rounded-2xl border hairline p-8">
-        <p class="eyebrow mb-4">Cuerpo — Instrument Sans</p>
-        <p class="max-w-xl text-base leading-relaxed text-muted">
-          El cuerpo va en Instrument Sans, tamaño base, <span class="text-bone">bone</span> para lo
-          principal y <span class="text-muted">muted</span> para lo secundario. El carácter
-          vive en la display; el párrafo es donde cuesta comprensión, así que aquí
-          va la que nadie tiene que pensar.
+      <div class="rounded-[var(--radius-panel)] bg-mist p-8">
+        <p class="mb-4 text-sm font-semibold">.title — tarjetas, filas y enunciados largos</p>
+        <p class="title text-3xl">Entendemos antes de construir</p>
+        <p class="mt-4 max-w-[52ch] text-sm leading-relaxed text-slate">
+          Mismo tipo a 650, en minúsculas normales. El cuerpo va a 400 en
+          <span class="text-ink-950">ink-950</span> y lo secundario en
+          <span class="text-ink-950">slate</span>. No hay monoespaciada.
         </p>
       </div>
     </div>
   </Section>
 
-  <Section id="componentes" label="Componentes" title="Piezas base" space="tight">
-    <div class="grid gap-5 lg:grid-cols-3">
-      <article class="card flex flex-col p-8">
-        <p class="eyebrow">Tarjeta</p>
-        <h3 class="display-tight mt-3 text-3xl text-bone">.card</h3>
-        <p class="mt-4 text-sm leading-relaxed text-muted">
-          Radio 1.5rem, borde hairline, fondo ink-900 al 60 %. En hover sube 4px y
-          el borde toma el acento. Definida una sola vez en global.css.
-        </p>
-      </article>
+  <Section id="componentes" label="Componentes" title="Piezas base">
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="flex flex-col items-start gap-4 rounded-[var(--radius-panel)] border border-line p-8">
+        <p class="text-sm font-semibold">Botones (.btn vía Button.astro)</p>
+        <Button href="#componentes">Primario</Button>
+        <Button href="#componentes" variant="dark">Oscuro</Button>
+        <Button href="#componentes" variant="ghost">Secundario</Button>
+      </div>
 
-      <article class="card flex flex-col border-brand-accent/40 bg-brand-accent/[0.06] p-8">
-        <p class="eyebrow">Tarjeta</p>
-        <h3 class="display-tight mt-3 text-3xl text-bone">Destacada</h3>
-        <p class="mt-4 text-sm leading-relaxed text-muted">
-          Misma tarjeta con borde y fondo teñidos con el acento. Dos como máximo
-          por grupo, o deja de destacar.
-        </p>
-      </article>
+      <div class="on-dark flex flex-col items-start gap-4 rounded-[var(--radius-panel)] bg-ink-950 p-8 text-bone">
+        <p class="text-sm font-semibold">Sobre oscuro</p>
+        <Button href="#componentes" variant="light">Claro</Button>
+        <Button href="#componentes" variant="ghost">Secundario</Button>
+        <p class="label mt-2">Etiqueta (.label)</p>
+      </div>
 
-      <div class="flex flex-col justify-center gap-4 rounded-[1.5rem] border hairline p-8">
-        <p class="eyebrow">Botones</p>
-        <a
-          href="#componentes"
-          class="group relative overflow-hidden rounded-full bg-bone px-6 py-3.5 text-center text-sm font-medium text-ink-950"
-        >
-          <span class="absolute inset-0 -translate-y-full bg-brand-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0"></span>
-          <span class="relative transition-colors duration-300 group-hover:text-bone">Primario</span>
-        </a>
-        <a
-          href="#componentes"
-          class="rounded-full border hairline px-6 py-3.5 text-center text-sm text-bone transition-colors duration-300 hover:border-bone"
-        >
-          Secundario
-        </a>
+      <div class="flex flex-col gap-5 rounded-[var(--radius-panel)] bg-mist p-8">
+        <p class="text-sm font-semibold">Etiqueta, viñeta y chip</p>
+        <p class="label self-start bg-paper">Servicios</p>
+        <p class="flex items-start gap-3 text-sm"><Asterisk class="mt-0.5" /> Viñeta para listas que no son secuencia</p>
+        <ul class="flex flex-wrap gap-2">
+          <li class="chip">Android</li>
+          <li class="chip">iOS</li>
+          <li class="chip">Multiplataforma</li>
+        </ul>
       </div>
     </div>
   </Section>
 
-  <div class="py-8">
-    <Marquee items={['[Palabra]', '[Palabra]', '[Palabra]', '[Palabra]']} speed={32} />
-  </div>
+  <Marquee items={['[Palabra]', '[Palabra]', '[Palabra]', '[Palabra]']} speed={40} />
 
-  <Section id="movimiento" label="Movimiento" title="Atributos" space="tight">
+  <Section id="movimiento" label="Movimiento" title="Atributos">
     <div class="overflow-x-auto">
       <table class="w-full min-w-[36rem] text-left text-sm">
         <thead>
-          <tr class="border-b hairline">
-            <th class="eyebrow pb-4">Atributo</th>
-            <th class="eyebrow pb-4">Efecto</th>
+          <tr class="border-b border-line">
+            <th class="pb-4 font-semibold">Atributo</th>
+            <th class="pb-4 font-semibold">Efecto</th>
           </tr>
         </thead>
         <tbody>
           {
             motionAttrs.map((row) => (
-              <tr class="border-b hairline last:border-0">
-                <td class="py-4 pr-6 align-top font-mono text-xs text-bone">{row.attr}</td>
-                <td class="py-4 align-top leading-relaxed text-muted">{row.effect}</td>
+              <tr class="border-b border-line last:border-0">
+                <td class="py-4 pr-6 align-top text-xs font-semibold">{row.attr}</td>
+                <td class="py-4 align-top leading-relaxed text-slate">{row.effect}</td>
               </tr>
             ))
           }
@@ -200,11 +165,11 @@ const motionAttrs = [
       </table>
     </div>
 
-    <p class="mt-8 max-w-xl text-sm leading-relaxed text-muted">
-      Todo vive en <span class="text-bone">src/lib/motion.ts</span>. Si el arranque
-      falla, se añade <span class="text-bone">no-motion</span> al &lt;html&gt; y todo
-      vuelve a ser visible: un fallo de animación nunca deja la página en blanco.
-      <span class="text-bone">prefers-reduced-motion</span> se respeta en todos los efectos.
+    <p class="mt-8 max-w-[60ch] text-sm leading-relaxed text-slate">
+      Todo lo que usa GSAP vive en <span class="text-ink-950">src/lib/motion.ts</span>.
+      Si el arranque falla, se añade <span class="text-ink-950">no-motion</span> al
+      &lt;html&gt; y todo vuelve a ser visible. prefers-reduced-motion se respeta
+      en todos los efectos.
     </p>
   </Section>
 </Layout>

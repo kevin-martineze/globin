@@ -1,41 +1,47 @@
 ---
-import Section from './Section.astro';
+import { site } from '../data/site';
 import { useContent, toLang } from '../i18n';
-
-const t = useContent(toLang(Astro.currentLocale));
+import Section from './Section.astro';
+import Button from './Button.astro';
+import Icon, { type IconName } from './Icon.astro';
+import ServiceVisual from './ServiceVisual.astro';
 
 /**
- * Six services as one ruled sheet, not six cards.
+ * Services, ported from 21st.dev's "Services 02" (React) to Astro.
  *
- * The card version of this section was the most borrowed thing on the page: a
- * line icon in a rounded square, a tinted panel per item, a hover that lifts
- * the box. That shape is the default output of every dark software template,
- * and three other sections here already use `.card` — a fourth card grid made
- * the page read as one component repeated six times.
+ * What the original does: a list of services on the right and a picture on the
+ * left that swaps to whichever row the pointer is on. Two things changed in the
+ * port:
  *
- * So this is a sheet with six compartments instead. The hairlines are the same
- * device the symptom list in `Approach.astro` uses (`gap-px` over an edge-
- * coloured ground, the outer corners rounded once), applied at grid scale: the
- * page reuses its own vocabulary rather than importing another one.
+ * - The picture. There is no photography, so the preview is a dark panel with
+ *   a drawing of what the service produces (ServiceVisual.astro), its name and
+ *   its technical terms. It is a picture of the row, not information —
+ *   `aria-hidden`, and the same terms are in the row for screen readers.
+ *   Below `lg` there is no panel, so each row carries its own drawing in a
+ *   small dark card instead, in place of the icon tile it used to have.
+ * - The reveal. The original shows a row's description only while it is
+ *   active, so every hover reflows the list and a moving list can slide the
+ *   next row under a still pointer. Here every description is always visible
+ *   and activity is colour and the panel only: nothing moves under the cursor.
  *
- * The icons are gone. Six generic glyphs said nothing the names do not — a
- * cube does not explain "software a medida" — and they were the loudest tell.
- * What opens each compartment instead is a graduation: the index and a tick
- * that grows, which is the index rail's own gesture at card scale. The page now
- * has a single hover vocabulary, a rule that grows, shared by the rail, the
- * differentiator rows and this.
+ * Each row ends in a link to the contact form that preselects the service in
+ * its "¿Qué necesitas?" field (ContactForm.astro reads `data-pick-service`). It
+ * is also what keyboard users focus, and focus swaps the panel the way hover
+ * does.
  *
- * Prominence (brief §9 asks for it uneven) is typographic rather than a tint:
- * the two featured services carry the accent graduation, a step up in display
- * size and a lighter ground. A teal wash over a box was decoration standing in
- * for hierarchy.
- *
- * The technical register is set as a list rather than as one mono run-on. It is
- * the same data — the `detail` string, split on its own separator — but a stack
- * of terms on graduation marks reads as a legend on a drawing, which is what it
- * actually is. AGENTS.md keeps it second and small; it is never the first thing
- * the reader meets.
+ * Icons are Phosphor duotone (Icon.astro), keyed by service id below. They
+ * stand in for the reference's photographs; they are not decoration on a card.
  */
+const t = useContent(toLang(Astro.currentLocale));
+
+const icons: Record<string, IconName> = {
+  'software-a-medida': 'code',
+  'aplicaciones-moviles': 'device-mobile',
+  'web-ecommerce': 'storefront',
+  automatizacion: 'flow-arrow',
+  'cloud-devops': 'cloud-arrow-up',
+  'soporte-evolucion': 'lifebuoy',
+};
 
 /** `detail` is written as `term · term · term` in every locale. */
 const terms = (detail: string) =>
@@ -43,88 +49,184 @@ const terms = (detail: string) =>
     .split('·')
     .map((term) => term.trim())
     .filter(Boolean);
+
+const items = t.services.items;
 ---
 
-<Section
-  id="servicios"
-  label={t.services.label}
-  title={t.services.title}
-  intro={t.services.intro}
->
-  <div
-    class="grid gap-px overflow-hidden rounded-2xl border hairline bg-[var(--edge)] md:grid-cols-2 lg:grid-cols-3"
-  >
-    {
-      t.services.items.map((service, index) => (
-        <article
-          id={service.id}
-          class:list={[
-            'group relative flex flex-col p-8 transition-colors duration-500 lg:p-10',
-            service.featured
-              ? 'bg-ink-900 hover:bg-ink-800/80'
-              : 'bg-ink-950 hover:bg-ink-900/70',
-          ]}
+<Section id="servicios" label={t.services.label} title={t.services.title} intro={t.services.intro}>
+  <Button slot="aside" href={site.ctaHref} variant="dark">{t.actions.quote}</Button>
+
+  <div data-services class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="hidden lg:col-span-5 lg:block" aria-hidden="true">
+      <div class="preview grain sticky top-28 overflow-hidden rounded-[var(--radius-panel)] bg-ink-950">
+        <div
+          class="absolute inset-0 bg-[radial-gradient(100%_90%_at_0%_100%,var(--color-brand-mid)_0%,var(--color-brand-core)_35%,transparent_72%)]"
         >
-          {/* The reveal is on the contents, not on the compartment: fading the
-              compartment itself would show the sheet's edge-coloured ground
-              through it and start the section as a solid slab. */}
-          <div
-            class="flex flex-1 flex-col"
-            data-reveal
-            data-reveal-delay={index * 0.07}
-          >
-            <div class="flex items-center gap-3.5">
-              <span
-                class:list={[
-                  'text-xs tabular-nums',
-                  service.featured ? 'text-brand-accent' : 'text-bone/45',
-                ]}
-              >
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span
-                class:list={[
-                  'h-px transition-[width,background-color] duration-500 ease-[var(--ease-out-expo)]',
-                  service.featured
-                    ? 'w-16 bg-brand-accent'
-                    : 'w-6 bg-bone/25 group-hover:w-16 group-hover:bg-brand-accent',
-                ]}
-                aria-hidden="true"
-              />
+        </div>
+        {
+          items.map((service, index) => (
+            <div class="pane" data-service-pane={service.id} data-active={index === 0 ? '' : undefined}>
+              <div class="pane-visual grid min-h-0 flex-1 place-items-center">
+                <ServiceVisual id={service.id} uid={`pane-${service.id}`} class="max-h-full" />
+              </div>
+              <div>
+                <p class="flex items-center gap-3 text-[clamp(1.6rem,2.3vw,2.25rem)] text-bone">
+                  <Icon name={icons[service.id] ?? 'code'} class="size-[1.1em] shrink-0 text-brand-accent" />
+                  <span class="display">{service.name}</span>
+                </p>
+                <ul class="mt-5 flex flex-wrap gap-2">
+                  {terms(service.detail).map((term) => (
+                    <li class="chip bg-bone/[0.08] text-bone/80">{term}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          ))
+        }
+      </div>
+    </div>
 
-            <h3
-              class:list={[
-                'display-tight mt-8 text-bone',
-                service.featured ? 'text-[2rem]' : 'text-[1.5rem]',
-              ]}
-            >
-              {service.name}
-            </h3>
+    <ul class="lg:col-span-7">
+      {
+        items.map((service, index) => (
+          <li
+            id={service.id}
+            data-service={service.id}
+            data-active={index === 0 ? '' : undefined}
+            class="service-row group scroll-mt-28 border-t border-line last:border-b"
+          >
+            <div class="grid gap-x-6 gap-y-4 py-7 max-lg:grid-cols-[minmax(0,1fr)_auto] lg:-mx-5 lg:gap-x-8 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] lg:items-center lg:rounded-2xl lg:px-5 lg:py-8">
+              <div
+                class="grain relative col-span-2 overflow-hidden rounded-[1.25rem] bg-ink-950 p-4 sm:max-w-md sm:p-5 lg:hidden"
+                aria-hidden="true"
+              >
+                <div class="absolute inset-0 bg-[radial-gradient(110%_100%_at_0%_100%,var(--color-brand-mid)_0%,var(--color-brand-core)_32%,transparent_70%)]" />
+                <ServiceVisual id={service.id} uid={`row-${service.id}`} class="relative" />
+              </div>
 
-            <p
-              class:list={[
-                'mt-4 flex-1 text-sm leading-relaxed',
-                service.featured ? 'text-bone/75' : 'text-muted',
-              ]}
-            >
-              {service.summary}
-            </p>
+              <h3 class="service-name title self-center text-[clamp(1.3rem,2vw,1.6rem)]">{service.name}</h3>
 
-            <ul class="mt-9 space-y-2.5 border-t hairline pt-6">
-              {terms(service.detail).map((term) => (
-                <li class="flex items-center gap-3 font-mono text-[0.68rem] tracking-wide text-bone/40 transition-colors duration-500">
-                  <span
-                    class="h-px w-2 shrink-0 bg-bone/25 transition-colors duration-500 group-hover:bg-brand-accent/70"
-                    aria-hidden="true"
-                  />
-                  {term}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </article>
-      ))
-    }
+              <div class="max-lg:col-span-2">
+                <p class="max-w-[58ch] leading-relaxed text-slate">{service.summary}</p>
+                <ul class="mt-4 flex flex-wrap gap-2 lg:sr-only">
+                  {terms(service.detail).map((term) => (
+                    <li class="chip bg-mist">{term}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href={site.ctaHref}
+                data-pick-service={service.name}
+                class="service-link grid size-12 place-items-center rounded-full border border-line-strong text-ink-950 max-lg:col-start-2 max-lg:row-start-2 max-lg:self-center"
+              >
+                <Icon name="arrow-up-right" class="size-4" />
+                <span class="sr-only">{`${t.actions.quote}: ${service.name}`}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </Section>
+
+<style>
+  /* No `position` here: the `sticky` utility in the markup positions it, and a
+     scoped rule would outrank the utility layer and turn `top-28` into an
+     offset. */
+  .preview {
+    height: min(38rem, calc(100svh - 9rem));
+  }
+
+  /* Panes stack in the same box and cross-fade; only the active one is shown. */
+  .pane {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: clamp(1.75rem, 2.6vw, 2.5rem);
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.45s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+
+  .pane[data-active] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The drawing settles a beat after the pane, so a swap reads as the
+     picture changing rather than the whole panel blinking. */
+  .pane-visual {
+    transform: scale(0.95);
+    transition: transform 0.8s var(--ease-out-expo) 0.05s;
+  }
+
+  .pane[data-active] .pane-visual {
+    transform: none;
+  }
+
+  /* Loops in the five hidden panes would still run; park them. */
+  .pane:not([data-active]) :global(*) {
+    animation-play-state: paused;
+  }
+
+  @media (min-width: 1024px) {
+    .service-row > div {
+      transition: background-color 0.35s var(--ease-out-expo);
+    }
+
+    .service-row[data-active] > div {
+      background: var(--color-mist);
+    }
+  }
+
+  .service-name {
+    transition: color 0.3s var(--ease-out-expo);
+  }
+
+  .service-row[data-active] .service-name {
+    color: var(--color-brand-deep);
+  }
+
+  .service-link {
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo),
+      transform 0.45s var(--ease-out-expo);
+  }
+
+  .service-link:hover,
+  .service-row[data-active] .service-link {
+    border-color: var(--color-brand-accent);
+    background: var(--color-brand-accent);
+  }
+
+  .service-link:hover {
+    transform: rotate(45deg);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-services]');
+
+  if (root) {
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-service]'));
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-service-pane]'));
+
+    const activate = (id: string) => {
+      for (const row of rows) row.toggleAttribute('data-active', row.dataset.service === id);
+      for (const pane of panes) pane.toggleAttribute('data-active', pane.dataset.servicePane === id);
+    };
+
+    for (const row of rows) {
+      const id = row.dataset.service ?? '';
+      row.addEventListener('pointerenter', () => activate(id));
+      row.addEventListener('focusin', () => activate(id));
+    }
+  }
+</script>

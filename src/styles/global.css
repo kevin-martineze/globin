@@ -1,73 +1,75 @@
 @import "tailwindcss";
 
-/* Self-hosted variable fonts. The pairing follows the one Claude's apps use — a
-   news serif for what is read, a compact grotesque for what is operated — built
-   from open substitutes, since Anthropic's own faces are not licensable.
-   - Newsreader for headlines. Bricolage Grotesque over Inter was the combination
-     every generated landing page ships, and the page read as one. A serif is the
-     quickest way out of that register. The earlier serif (Fraunces, WONK on) was
-     dropped for reading as an editorial; Newsreader is a reading face with no
-     quirks to perform, so it lends the headline calm rather than personality. It
-     carries an optical-size axis, and the display classes track it.
-   - Instrument Sans for body copy. It keeps the brief's "sans serif moderna y
-     legible" for everything that is not a headline — the brief (§11) asks for a
-     sans and the serif is the owner's call on top of it, logged in
-     docs/pendientes.md. Its slightly compact build is the nearest open cousin of
-     Styrene, and it is not the default every other page is set in.
-   - JetBrains Mono only for the technical register — the terms under each
-     service, and code on the style guide. That is the brief's "elementos de
-     código, usados con moderación". Labels, navigation and indices used to be
-     set in it too, all caps and tracked wide, which is the kicker every
-     generated page ships; they are in the body face now (see `.eyebrow`). */
-@import "@fontsource-variable/newsreader/opsz.css";
-@import "@fontsource-variable/instrument-sans";
-@import "@fontsource-variable/jetbrains-mono";
+/* One family, Plus Jakarta Sans, self-hosted as a variable font.
+
+   The owner picked it (it is the face desarrollados.com.ar is set in, the
+   reference the redesign follows), and it does both jobs the page needs: at
+   display size, set in capitals and bold, it is wide and geometric enough to
+   hold a headline on its own; at text size it stays open and legible, which is
+   the brief's "sans serif moderna y legible" (§11). One family also means the
+   page has one voice instead of a pairing to keep in balance.
+
+   No mono face is loaded. The technical terms under each service are set as
+   chips in the text face; mono used to mark them, and mono labels are one of the
+   things every generated page ships. */
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "lenis/dist/lenis.css";
 
 @theme {
   /* ------------------------------------------------------------------
-     Palette — sampled from the logo (src/assets/brand/globin-logo.png),
-     which is what the brief's visual direction (§11) resolves to: dark
-     background, one vibrant primary, one accent.
+     Palette. The brand still has exactly two colours, both sampled from
+     the logo (src/assets/brand/globin-logo.png): the teal of the sphere
+     and the silver of the ribbons. What changed with the redesign is the
+     ground: the page is white now, and the logo's own backdrop (#091016)
+     became the colour of the type and of the few dark surfaces — the hero
+     panel, the highlighted engagement, the contact band.
 
-     Measured off the master: the sphere's teal averages rgb(56,152,136)
-     = #389888, and the backdrop the mark was rendered on is #091016 — a
-     cool blue-black, not a green one.
-
-     The logo has exactly two colours, teal and silver. The palette keeps
-     it that way: teal is the accent that fills things, silver-steel is
-     the accent that marks them. Anything a third colour would solve is
-     better solved with the ink ramp.
+     Teal fills, silver marks, ink writes. Anything a third colour would
+     solve is solved with the mist and ink ramps instead.
 
      Components reference these roles and never a raw hex, so resampling
-     this block is the whole rebrand.
+     this block is still the whole rebrand.
      ------------------------------------------------------------------ */
 
-  /* Surfaces. ink-950 is the logo's own backdrop colour, so the mark sits on
-     the page with no visible plate around it. */
+  /* Light grounds. Mist is white pulled a few points towards the teal, so
+     tinted blocks read as part of the brand rather than as grey boxes. */
+  --color-paper: #ffffff;
+  --color-mist: #eef4f2;
+  --color-mist-deep: #e1ebe8;
+  /* Hairlines between things. Decorative only. */
+  --color-line: #d8e2df;
+  /* Borders that identify a control (form fields). 3.4:1 on white, which is
+     what WCAG 1.4.11 asks of a component boundary — `line` is too faint. */
+  --color-line-strong: #7f8f89;
+
+  /* Ink. 950 is the logo's backdrop: the colour of the type, and of the dark
+     surfaces, so a dark block and a line of text are the same colour. */
   --color-ink-950: #091016;
   --color-ink-900: #0d1620;
   --color-ink-800: #121d29;
   --color-ink-700: #1b2836;
+  /* Secondary text on light grounds. 7.3:1 on white, 6.5:1 on mist. */
+  --color-slate: #4a5a57;
 
   /* Brand */
   --color-brand-core: #0a2b26;
   --color-brand-mid: #12483e;
-  /* The logo teal lifted in luminance: #389888 is a mid-tone that disappears
-     against ink at button size, so the interactive colour is a brighter
-     sibling of it rather than the sampled value itself. */
+  /* The logo teal lifted in luminance. It is a fill colour: buttons, dots,
+     bullets. As text on white it is 1.9:1, so it never sets type on a light
+     ground — `brand-deep` does that. */
   --color-brand-accent: #33cfa8;
   --color-brand-accent-bright: #5ce3c1;
-  /* Silver, off the ribbons. Notices and small highlights only. */
+  /* The same teal taken down until it reads as text on white (6.4:1). */
+  --color-brand-deep: #0b6b5a;
+  /* Silver, off the ribbons. The giant marquee and fine details. */
   --color-brand-spark: #c3d0d4;
 
-  /* Type */
+  /* Type on dark surfaces. */
   --color-bone: #f1f5f3;
   --color-muted: #8a9a94;
 
-  --font-display: "Newsreader Variable", Georgia, ui-serif, serif;
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -75,38 +77,11 @@
 
 @layer base {
   :root {
-    /* Every hairline on the page comes from here, so contrast is tuned once. */
-    --edge: color-mix(in oklab, var(--color-bone) 12%, transparent);
     --gutter: clamp(1rem, 4vw, 4rem);
-    color-scheme: dark;
-  }
-
-  /* The index rail (SideIndex.astro) lives in the left gutter, so from 1280px
-     up the gutter has to be wide enough to hold it. Its geometry is declared
-     here rather than in the component because the two are really one number:
-     the rail is positioned off `--gutter`, and a gutter narrower than the rail
-     puts the numbers on top of the type — which is exactly what it used to do.
-
-     The floor is the sum of what the rail needs, left to right: a viewport
-     margin, the panel padding, the rail itself, and the clearance before the
-     first character of the shell. Lower it and they collide again. */
-  @media (min-width: 1280px) {
-    :root {
-      --rail-num: 1.1rem;
-      --rail-gap: 0.65rem;
-      --rail-tick: 1.6rem;
-      /* Row pitch. The accent segment's height is this multiplied by the active
-         index, so the rhythm is made of row height alone — a pitch built from a
-         height plus a gap cannot be multiplied by anything. */
-      --rail-row: 1.6rem;
-      --rail-label: 7rem;
-      --rail-pad: 0.85rem;
-      --rail-clear: 1.5rem;
-      /* Ink width at rest: number column, its gap, and the tick column. */
-      --rail-w: calc(var(--rail-num) + var(--rail-gap) + var(--rail-tick));
-
-      --gutter: clamp(7.25rem, 7.5vw, 9rem);
-    }
+    /* The one radius every large surface shares: the hero panel, the bands,
+       the bento. Smaller things (chips, fields) take their own. */
+    --radius-panel: clamp(1.25rem, 2.4vw, 2rem);
+    color-scheme: light;
   }
 
   html {
@@ -116,8 +91,8 @@
   }
 
   body {
-    background-color: var(--color-ink-950);
-    color: var(--color-bone);
+    background-color: var(--color-paper);
+    color: var(--color-ink-950);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
@@ -131,8 +106,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-accent-bright);
+    outline: 2px solid var(--color-brand-deep);
     outline-offset: 3px;
+  }
+
+  /* Dark surfaces swap the ring for the bright teal, which is the only one of
+     the two that shows against ink. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-brand-accent-bright);
   }
 
   h1,
@@ -142,58 +123,62 @@
     font-family: var(--font-display);
     text-wrap: balance;
   }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
 @layer components {
-  /* Headlines. Sentence case, never uppercase: an all-caps display line is the
-     single loudest thing a layout can borrow from another site, and this one
-     needs its own voice. Optical size at the top of the axis, where the serif
-     gains its contrast. Weight stays near regular: a bold serif at this size
-     turns into a newspaper masthead, and on a dark ground heavy strokes clot.
-     Serifs already close the gap between letters, so the tracking is looser
-     than a grotesque would take. */
+  /* Display headlines: capitals, bold, tight. This is the redesign's voice —
+     the owner asked for the reference's headline treatment — so it is kept to
+     section titles, which are short. Anything longer than a line or two (the
+     problem statement, the closing question) is set in `.title` instead:
+     paragraphs in capitals stop being read. */
   .display {
     font-family: var(--font-display);
-    font-variation-settings:
-      "wght" 450,
-      "opsz" 72;
-    line-height: 1;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.02;
     letter-spacing: -0.02em;
   }
 
-  /* `<em>` inside a headline marks the brand word, not emphasis-as-italic. No
-     italic build is loaded, so leaving font-style alone would let the browser
-     synthesise a slanted face, which looks broken at display size. */
-  .display em,
-  .display-tight em {
-    font-style: normal;
-    color: var(--color-brand-accent);
-  }
-
-  /* Same voice at card scale. Optical size drops with it — that is the whole
-     point of the axis, and skipping it is what makes big type look thin and
-     small type look clumsy. */
-  .display-tight {
+  /* Card and row titles, and long statements. Sentence case. */
+  .title {
     font-family: var(--font-display);
-    font-variation-settings:
-      "wght" 500,
-      "opsz" 24;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-weight: 650;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
   }
 
-  /* Section labels and small navigation: body face, sentence case, normal
-     tracking. The monospaced all-caps label spaced a quarter of an em apart is
-     the kicker every template puts over its headline, and mono belongs to the
-     technical register, not to a word like "Servicios". Weight and colour now
-     do what the capitals and the spacing did — enough to set it apart from a
-     paragraph without dressing it as a machine readout. */
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-weight: 500;
+  /* Section label: a small outlined chip with a teal dot, sentence case. It
+     replaces the all-caps tracked kicker, which is the label every template
+     puts over its headline. */
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem 0.35rem 0.7rem;
     font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--color-muted);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-ink-950);
+  }
+
+  .label::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-brand-accent);
+  }
+
+  .on-dark .label {
+    border-color: color-mix(in oklab, var(--color-bone) 18%, transparent);
+    color: var(--color-bone);
   }
 
   .shell {
@@ -203,35 +188,193 @@
     padding-inline: var(--gutter);
   }
 
-  .hairline {
-    border-color: var(--edge);
-  }
+  /* ---------------------------------------------------------------
+     Pill button with an arrow in a circle. Adapted from 21st.dev's
+     "Arrow Fill Button": on hover the circle grows until it fills the
+     pill, so the button changes colour from the arrow outwards instead of
+     fading. The fill is the circle's own ::before scaled up — the pill's
+     overflow clips it to the pill's shape.
 
-  /* The standard content card. Declared once here because six sections use it
-     and drift between them is what makes a page look assembled rather than
-     designed. */
-  .card {
+     Used through Button.astro, and directly on the form's submit buttons.
+     --------------------------------------------------------------- */
+  .btn {
     position: relative;
-    border-radius: 1.5rem;
-    border: 1px solid var(--edge);
-    background: color-mix(in oklab, var(--color-ink-900) 60%, transparent);
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.375rem 0.375rem 0.375rem 1.4rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
     transition:
-      border-color 0.5s var(--ease-out-expo),
-      background-color 0.5s var(--ease-out-expo),
-      transform 0.5s var(--ease-out-expo);
+      color 0.45s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo);
   }
 
-  .card:hover {
-    border-color: color-mix(in oklab, var(--color-brand-accent) 45%, transparent);
-    background: color-mix(in oklab, var(--color-ink-800) 70%, transparent);
-    transform: translateY(-4px);
+  .btn-icon {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
   }
 
-  /* Photo treatment. Assume client photography is export-quality, not
-     master-quality: a contrast lift plus grain hides banding instead of
-     showing it. */
-  .photo {
-    filter: contrast(1.06) saturate(0.94);
+  .btn-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .btn-icon svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+
+  .btn:hover .btn-icon::before,
+  .btn:focus-visible .btn-icon::before {
+    /* Enough to reach the far corner of the longest label in the page. */
+    transform: scale(16);
+  }
+
+  .btn:hover .btn-icon svg,
+  .btn:focus-visible .btn-icon svg {
+    transform: rotate(45deg);
+  }
+
+  .btn-primary {
+    background: var(--color-brand-accent);
+    color: var(--color-ink-950);
+  }
+  .btn-primary .btn-icon {
+    background: var(--color-ink-950);
+    color: var(--color-brand-accent);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: var(--color-bone);
+  }
+
+  .btn-dark {
+    background: var(--color-ink-950);
+    color: var(--color-bone);
+  }
+  .btn-dark .btn-icon {
+    background: var(--color-brand-accent);
+    color: var(--color-ink-950);
+  }
+  .btn-dark:hover,
+  .btn-dark:focus-visible {
+    color: var(--color-ink-950);
+  }
+
+  .btn-light {
+    background: var(--color-paper);
+    color: var(--color-ink-950);
+  }
+  .btn-light .btn-icon {
+    background: var(--color-brand-accent);
+    color: var(--color-ink-950);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-line-strong);
+    background: transparent;
+    color: var(--color-ink-950);
+  }
+  .btn-ghost .btn-icon {
+    background: var(--color-mist-deep);
+    color: var(--color-ink-950);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    border-color: var(--color-mist-deep);
+  }
+
+  /* The ghost on a dark surface: outline in bone, fill in teal. */
+  .on-dark .btn-ghost {
+    border-color: color-mix(in oklab, var(--color-bone) 35%, transparent);
+    color: var(--color-bone);
+  }
+  .on-dark .btn-ghost .btn-icon {
+    background: var(--color-brand-accent);
+  }
+  .on-dark .btn-ghost:hover,
+  .on-dark .btn-ghost:focus-visible {
+    border-color: var(--color-brand-accent);
+    color: var(--color-ink-950);
+  }
+
+  /* Bullet for lists of things (not steps): a six-armed asterisk, drawn in
+     Asterisk.astro. Lists that are a sequence get numbers instead. */
+  .asterisk {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: none;
+    color: var(--color-brand-accent);
+  }
+
+  /* Small rounded chip for technical terms and stages. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    background: var(--color-paper);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-slate);
+  }
+}
+
+@layer utilities {
+  /* Data moving along a connector: dashes travelling the stroke. The offset
+     is two dash periods, so the loop is seamless. */
+  .flow-dash {
+    stroke-dasharray: 4 6;
+    animation: dash-flow 1.2s linear infinite;
+  }
+
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -20;
+    }
+  }
+
+  /* A ring breathing out from a live status dot. */
+  .pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse-ring 2.2s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes pulse-ring {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 
   .grain::after {
@@ -239,60 +382,16 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.16;
+    opacity: 0.14;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-@layer utilities {
-  .mask-fade-b {
-    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
-  }
-  .mask-fade-x {
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
-
-  /* Twelve column rules matching `.shell`, so they fall between the words
-     instead of across them. Shared by the hero and the process section, which
-     is why it lives here rather than scoped inside a component.
-
-     `background-size` does the division: percentages inside a repeating
-     gradient would repeat over the element, not the container. And both
-     `background-origin` and `background-clip` are needed, in that order —
-     origin makes the twelfths measure the content box (the width `.shell`
-     gives the type), clip stops the rules bleeding into the gutter. Clip alone
-     would size off the padding box and drift out of step with the layout. */
-  .column-rules {
-    --cols: 12;
-    max-width: 96rem;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    background-image: linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-bone) 7%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: calc(100% / var(--cols)) 100%;
-    background-origin: content-box;
-    background-clip: content-box;
-  }
-
-  /* Twelve rules on a phone is hatching, not structure. */
-  @media (max-width: 768px) {
-    .column-rules {
-      --cols: 4;
-    }
-  }
-
-  /* Text that has to survive on top of the hero gradient. */
-  .text-glow {
-    text-shadow: 0 0 40px color-mix(in oklab, var(--color-brand-accent) 25%, transparent);
-  }
-}
-
 /* Pre-animation state. GSAP takes over on load; if it throws, motion.ts adds
-   `no-motion` to <html> so nothing is ever left invisible. */
+   `no-motion` to <html> so nothing is ever left invisible. The hero's own
+   entrance is gated on `.js` (set inline in the head) so a page that never
+   runs a script still shows its headline. */
 [data-reveal],
 [data-split] {
   opacity: 0;
@@ -300,6 +399,22 @@
 html.no-motion [data-reveal],
 html.no-motion [data-split] {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.no-motion) [data-hero-fade] {
+    opacity: 0;
+  }
+  /* Lines rise only where they sit in notches; on a phone they flow inline
+     and a transform would not apply to them anyway. */
+  @media (min-width: 768px) {
+    html.js:not(.no-motion) [data-hero-line] > span {
+      transform: translateY(110%);
+    }
+  }
+  html.js:not(.no-motion) [data-hero-panel] {
+    clip-path: inset(0 0 100% 0 round var(--radius-panel));
+  }
 }
 
 /* SplitText's mask wrapper needs a block box to clip the rising line. */
@@ -313,10 +428,13 @@ html.no-motion [data-split] {
     opacity: 1 !important;
     transform: none !important;
   }
+  /* One iteration as well as no duration: an infinite loop at 0.01ms would
+     repaint a random frame every tick, which flickers instead of stopping. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

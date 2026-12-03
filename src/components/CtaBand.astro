@@ -2,99 +2,71 @@
 import { site, whatsappLink, mailtoLink } from '../data/site';
 import { useContent, toLang } from '../i18n';
 import ContactForm from './ContactForm.astro';
+import Icon from './Icon.astro';
 
 /**
- * Closing CTA, and the anchor every primary button points at.
+ * Closing CTA, and the anchor every primary button points at. A dark band, like
+ * the reference's closing block, with the form as a white card on it.
  *
  * Two ways in, side by side on purpose: the form for the visitor who wants to
- * think before writing, and the direct channels for the one who would rather
- * just open a chat. Making the form the only route would cost the second kind.
+ * think before writing, the direct channels for the one who would rather just
+ * open a chat. Making the form the only route would cost the second kind.
+ *
+ * `.on-dark` is on the text column only, not the band: the form card is light,
+ * and it needs the light focus ring.
  */
 const t = useContent(toLang(Astro.currentLocale));
 const whatsapp = whatsappLink(t.form.prefilled);
 const mailto = mailtoLink(t.form.emailSubject);
+
+const channels = [
+  whatsapp && { href: whatsapp, label: t.closing.channels.whatsapp, value: site.phone, external: true },
+  mailto && { href: mailto, label: t.closing.channels.email, value: site.email, external: false },
+].filter(Boolean) as { href: string; label: string; value: string; external: boolean }[];
 ---
 
-<section id="contacto" class="grain relative overflow-hidden py-24 lg:py-36">
-  <div
-    class="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(90%_120%_at_80%_110%,var(--color-brand-mid)_0%,var(--color-brand-core)_38%,var(--color-ink-950)_74%)]"
-  >
-  </div>
-
+<section id="contacto" class="scroll-mt-24 pb-20 lg:pb-28">
   <div class="shell">
-    <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-6">
-        <p class="eyebrow mb-6" data-reveal="fade">{t.closing.label}</p>
-
-        <h2 class="display text-glow text-[clamp(2rem,4.2vw,3.6rem)] text-bone" data-split>
-          {t.closing.question}
-        </h2>
-
-        <p class="mt-8 max-w-xl text-lg leading-relaxed text-muted" data-reveal>
-          {t.closing.answer}
-        </p>
-
-        <div class="mt-10 space-y-px overflow-hidden rounded-2xl border hairline" data-reveal>
-          {
-            whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener"
-                class="group flex items-center justify-between gap-4 border-b hairline bg-ink-900/40 px-6 py-5 transition-colors duration-300 last:border-0 hover:bg-ink-800/60"
-              >
-                <span class="flex flex-col gap-1">
-                  <span class="eyebrow">
-                    {t.closing.channels.whatsapp}
-                  </span>
-                  <span class="text-sm text-bone">{site.phone}</span>
-                </span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden="true"
-                  class="shrink-0 text-brand-accent transition-transform duration-300 group-hover:translate-x-1"
-                >
-                  <path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              </a>
-            )
-          }
-
-          {
-            mailto && (
-              <a
-                href={mailto}
-                class="group flex items-center justify-between gap-4 bg-ink-900/40 px-6 py-5 transition-colors duration-300 hover:bg-ink-800/60"
-              >
-                <span class="flex flex-col gap-1">
-                  <span class="eyebrow">
-                    {t.closing.channels.email}
-                  </span>
-                  <span class="text-sm break-all text-bone">{site.email}</span>
-                </span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden="true"
-                  class="shrink-0 text-brand-accent transition-transform duration-300 group-hover:translate-x-1"
-                >
-                  <path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              </a>
-            )
-          }
-        </div>
-
-        <p class="mt-8 text-sm text-muted">{t.closing.coverage}</p>
+    <div class="grain relative overflow-hidden rounded-[var(--radius-panel)] bg-ink-950 px-5 py-12 sm:px-10 lg:px-16 lg:py-20">
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_110%_at_100%_100%,var(--color-brand-mid)_0%,var(--color-brand-core)_38%,transparent_74%)]"
+      >
       </div>
 
-      <div class="lg:col-span-6" data-reveal data-reveal-delay="0.1">
-        <ContactForm />
+      <div class="relative grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="on-dark text-bone lg:col-span-6">
+          <p class="label">{t.closing.label}</p>
+          <h2 class="display mt-6 text-[clamp(1.9rem,3.6vw,3.2rem)]">{t.closing.question}</h2>
+          <p class="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted">{t.closing.answer}</p>
+
+          <ul class="mt-10 divide-y divide-bone/15 border-y border-bone/15">
+            {
+              channels.map((channel) => (
+                <li>
+                  <a
+                    href={channel.href}
+                    {...(channel.external ? { target: '_blank', rel: 'noopener' } : {})}
+                    class="group flex items-center justify-between gap-4 py-5"
+                  >
+                    <span class="flex flex-col gap-1">
+                      <span class="text-sm text-muted">{channel.label}</span>
+                      <span class="font-semibold break-all">{channel.value}</span>
+                    </span>
+                    <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-accent text-ink-950 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-45">
+                      <Icon name="arrow-up-right" class="size-4" />
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="mt-8 text-sm text-muted">{t.closing.coverage}</p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <ContactForm />
+        </div>
       </div>
     </div>
   </div>

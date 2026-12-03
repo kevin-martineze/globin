@@ -8,8 +8,7 @@ of truth for everything the page says. Open items are tracked in
 [`docs/pendientes.md`](docs/pendientes.md).
 
 **Stack:** Astro 7 (static) · Tailwind CSS 4 · GSAP 3 (ScrollTrigger, SplitText)
-· Lenis smooth scroll · self-hosted variable fonts (Newsreader, Instrument Sans,
-JetBrains Mono).
+· Lenis smooth scroll · Plus Jakarta Sans (self-hosted variable font).
 
 ## Getting started
 
@@ -34,27 +33,31 @@ If the dev server reports that another instance is already running, use
 One long scroll, composed in [`src/pages/index.astro`](src/pages/index.astro)
 and nowhere else — read that file to know what the site says and in what order.
 
-| # | Section | Component | Comes from |
+| Section | `id` | Component | Comes from |
 | --- | --- | --- | --- |
-| — | Hero | `Hero.astro` | brief §9 |
-| — | Attribute ticker | `Marquee.astro` | brief §10 |
-| 01 | Problem + solution | `Approach.astro` | brief §9, §4 |
-| 02 | Services | `Services.astro` | `i18n/*.ts` → `services.items` |
-| 03 | Differentiators | `Differentiators.astro` | `i18n/*.ts` → `differentiators.items` |
-| 04 | Process | `Process.astro` | `i18n/*.ts` → `process.phases` |
-| 05 | Engagement models | `Engagements.astro` | `i18n/*.ts` → `engagements.items` |
-| 06 | FAQ | `Faq.astro` | `i18n/*.ts` → `faq.items` |
-| 07 | Closing CTA | `CtaBand.astro` | brief §9 |
+| Hero | `inicio` | `Hero.astro` | brief §9 |
+| Attribute ticker | — | `Marquee.astro` | brief §10 |
+| Problem + answer | `enfoque` | `Approach.astro` | brief §9, §4 |
+| Services | `servicios` | `Services.astro` | `i18n/*.ts` → `services.items` |
+| Commitments (bento) | `diferenciadores` | `Differentiators.astro` | `i18n/*.ts` → `differentiators.items` |
+| Process | `proceso` | `Process.astro` | `i18n/*.ts` → `process.phases` |
+| Engagement models | `modalidades` | `Engagements.astro` | `i18n/*.ts` → `engagements.items` |
+| FAQ | `preguntas` | `Faq.astro` | `i18n/*.ts` → `faq.items` |
+| Closing CTA + form | `contacto` | `CtaBand.astro` | brief §9 |
 
-Section indices are contiguous and each `id` matches an entry in `nav`
-(`src/data/site.ts`). Break either and the anchor scroll silently stops working.
+The header links to four of these through `nav` in `src/i18n/*.ts`; each `href`
+there must match a section `id`, or the anchor scroll and the header's
+active-link tracking silently stop working. A floating WhatsApp button
+(`WhatsAppButton.astro`) sits outside the sections.
 
 ### What is deliberately absent
 
 The brief rules out inventing clients, testimonials, figures or case studies,
 and it leaves several facts undecided. So the page has no testimonial section, no
 metrics counter, no client logos, no team section and no prices — the brief has
-no material for any of them. Pricing is replaced by the client's own line: every
+no material for any of them. Nor is there a project gallery, although the
+reference the design follows has one: it comes back when there are real cases a
+client has authorised. Pricing is replaced by the client's own line: every
 project is scoped by its own complexity, so the ask is an evaluation, not a
 quote.
 
@@ -90,7 +93,7 @@ const t = useContent(toLang(Astro.currentLocale));
 The page body is composed once in `src/components/Page.astro` and rendered by
 both routes, so the section order cannot drift between languages. Section `id`s
 and anchor `href`s stay Spanish in both — they are page ids, not copy, and
-translating them would break the index rail and any shared link.
+translating them would break the header's anchors and any shared link.
 
 **Language detection** runs once, inline in `<head>`, before first paint. It
 reads `navigator.language`, **not** the IP: a Colombian abroad speaks Spanish
@@ -108,93 +111,73 @@ declared as one page in two languages rather than as competing duplicates.
 
 ## Design system
 
-All of it is `@theme` in [`src/styles/global.css`](src/styles/global.css) —
-Tailwind 4, so there is no `tailwind.config.js` to keep in sync.
+The page follows a reference the owner chose, desarrollados.com.ar: a white
+page, headlines in capitals, a large rounded panel with the headline cut into
+it, a giant marquee, plan cards with a ribbon, a pill button with an arrow in a
+circle and a floating WhatsApp button. What is Globin's own is the palette, the
+copy and the panel art. Several pieces were ported from 21st.dev components;
+each component's header comment says which, and what changed in the port.
 
-**Colour.** Sampled from the logo, which is what the brief's direction (§11)
-resolves to: dark background, one vibrant primary, one accent. The sphere's teal
-averages `#389888` and the backdrop it was rendered on is `#091016` — a cool
-blue-black, not a green one. `ink-950` *is* that backdrop colour, which is why
-the mark sits on the page with no visible plate around it.
+**Colour.** Two brand colours, both sampled from the logo: the sphere's teal and
+the ribbons' silver. The logo's backdrop (#091016, `ink-950`) is now the colour
+of the type and of the few dark surfaces: the hero panel, the services preview,
+the highlighted engagement, the contact band. Grounds are `paper` (white) and
+`mist`, a white pulled slightly towards the teal. Teal has two roles that must
+not be swapped: `brand-accent` is a fill (buttons, bullets, dots) and is 1.9:1
+as text on white, so teal *text* on a light ground is always `brand-deep`
+(6.4:1). Components reference roles, never a hex: resampling the `@theme` block
+in `src/styles/global.css` is the whole rebrand. `/estilo` renders every token.
 
-The logo has exactly two colours, teal and silver, and the palette keeps it that
-way: `brand-accent` is the teal lifted in luminance so it survives at button
-size, and `brand-spark` is the ribbons' silver, used to mark things rather than
-fill them. A third colour would be a colour the brand does not have.
+**Type.** One family, Plus Jakarta Sans, at two voices: `.display` (700,
+capitals, tight) for section titles, and `.title` (650, sentence case) for card
+titles and for anything longer than a line or two. The problem statement and
+long questions are deliberately *not* in capitals: a paragraph in capitals is not
+read. There is no monospace.
 
-Components reference roles and never a raw hex, so resampling the `@theme` block
-is the whole rebrand.
+**Pieces** (all in `global.css` unless noted):
 
-**Type.** Newsreader for headlines, Instrument Sans for body and labels,
-JetBrains Mono for the technical register only (the terms under each service,
-code on the style guide).
+- `.btn` — pill with an arrow in a circle; on hover the circle grows until it
+  fills the pill. Used through `Button.astro` (`primary`, `dark`, `light`,
+  `ghost`) and directly on the form's submit buttons.
+- `.label` — section label: a small outlined chip with a teal dot, sentence case.
+- `.chip` — technical terms and process stages.
+- `Asterisk.astro` — the bullet for lists that are not sequences. Only the
+  process phases, which are a sequence, are numbered.
+- `Icon.astro` — Phosphor duotone icons, inlined. Duotone because its second
+  layer is the same colour at 20%, so an icon never adds a colour.
+- `ServiceVisual.astro` — one drawing per service for the services preview,
+  and below `lg` (no preview panel) in a dark card at the top of each row
+  (dashboard, phones, shop, integration flow, pipeline, monitoring). Skeleton
+  bars instead of text and charts without figures: a drawn number is still a
+  statistic. Brand colours only. The approach card's "loose tools into one
+  system" drawing follows the same rules.
+- `.flow-dash`, `.pulse-ring` — the two ambient loops inside those drawings.
+  The reduced-motion rule caps every animation at one iteration, so they stop.
+- `--radius-panel` — the one radius every large surface shares.
+- `.on-dark` — put it on a dark surface's text container to swap the focus ring
+  and the ghost button for their dark variants. Not on a light card sitting on a
+  dark band (the contact form), which needs the light ring.
 
-Labels, navigation and indices are sentence case in the body face at a medium
-weight (`.eyebrow`). They used to be mono, all caps and tracked a quarter of an
-em — the kicker every template ships, and the clearest tell that the page was
-generated.
+**The hero notches.** Each headline line is a paper-coloured tab with a rounded
+corner and an inverse-radius corner where it meets the panel. They join cleanly
+only when every line is shorter than the one above it, so the line breaks are
+part of the copy (`hero.lines` in each language) and must keep that order:
+check the tab widths in both languages after changing them (each line at least
+`2 × --r` narrower than the one above). The lines are the brief's chosen
+tagline, word for word. Below 768px there
+are no notches and the headline flows above the panel.
 
-The pairing follows Claude's apps: a news serif for what is read, a compact
-grotesque for what is operated. Anthropic's own faces are not licensable, so both
-are open substitutes — Newsreader stands in for Tiempos, Instrument Sans for
-Styrene.
+**Motion budget.** One orchestrated moment, the hero's entrance. Everything
+else is either ambient (the marquee, the orbits, the dashes in the drawings)
+or a direct response to the
+pointer (button fills, the services preview, the header). Sections do not fade
+in as you scroll.
 
-It is the third set. The first was Fraunces with its `WONK` axis on, which read
-as an editorial or a design studio rather than as a firm selling systems. The
-second, Bricolage Grotesque over Inter, fixed the register but landed on the
-combination generated landing pages ship, and the page read as one. Newsreader
-is a serif with nothing to perform, which is what separates it from Fraunces: it
-gives the headline calm, not personality.
-
-The brief (§11) asks for a sans. The body keeps one; the serif headline is an
-open decision logged in `docs/pendientes.md`, and reverting it is one token.
-
-The optical size axis tracks the actual size — `.display` at 72 (the top of
-Newsreader's range), `.display-tight` at 24. Skipping it is what makes big type
-look thin and small type clumsy. Headline weight stays near regular: a bold serif
-at display size is a newspaper masthead, and heavy strokes clot on a dark ground.
-
-Headlines are **sentence case, never uppercase**. An all-caps display line is the
-loudest thing a layout can borrow from another site.
-
-`<em>` inside a headline marks the brand word and is restyled to upright accent
-colour — no italic build is loaded, so leaving `font-style` alone would let the
-browser synthesise a slanted face.
-
-**Layout.** `.shell` (max 96rem plus a fluid gutter) is the only container.
-`.hairline` is every border on the page, so contrast is tuned in one place.
-`.card` is the one card treatment, declared once because four sections use it and
-drift between them is what makes a page look assembled rather than designed.
-
-Services is deliberately **not** one of them. It is a ruled sheet: six
-compartments separated by hairlines (`gap-px` over an edge-coloured ground, the
-outer corners rounded once — the same device as the symptom list in
-`Approach.astro`, at grid scale). It carries no icons, because six generic
-glyphs said nothing the service names do not and were the loudest borrowed thing
-on the page, and prominence there is typographic — display size, an accent
-graduation and a lighter ground — rather than a tinted panel. With three other
-sections already built from `.card`, a fourth card grid made the page read as
-one component repeated.
-
-Sections carry a label in the margin, not a number in the heading: the running
-order is the job of `SideIndex.astro`, a fixed rail that tracks scroll on
-screens ≥1280px. A number in the heading tells you what you are looking at; a
-rail tells you where you are in the document and how much is left, which is what
-a long single-page site actually needs. Below that width it is hidden rather
-than reflowed — a collapsed rail is just the header menu again.
-
-The rail is drawn as a scale, not as a list of links: one hairline through the
-tick column with a teal segment that reaches the active row, and the numbers as
-graduations on it. It **lives in a gutter reserved for it** — `--gutter` widens
-at 1280px and the `--rail-*` tokens are declared beside it in `global.css`,
-because they are really one measurement. A gutter narrower than the rail is what
-made an earlier version print its numbers across the hero headline. Section
-labels are the one part that overlaps the text, and only while the rail is being
-used: they open on hover or focus over a blurred panel, the way a menu does, and
-never on the active item by themselves.
-
-Run the dev server and open `/estilo` for the whole system rendered from the real
-tokens. It is `noindex` and excluded from the sitemap.
+**Header.** Ported from 21st.dev's Morphing Scroll Navbar: a full-width bar at
+the top, a floating capsule once you scroll, narrower with the links folded away
+while you keep scrolling down, back as soon as you scroll up. A 2px teal bar
+tracks reading progress. The script is in the component, not in `motion.ts`: it
+uses no GSAP.
 
 ## Animation
 
@@ -203,6 +186,7 @@ Components stay declarative and opt into behaviour with attributes:
 
 | Attribute | Effect |
 | --- | --- |
+| `data-hero-panel` · `data-hero-line` · `data-hero-fade` | The hero's entrance (the page's one orchestrated motion) |
 | `data-split` | Headline lines rise out of a clipping mask |
 | `data-reveal="up\|fade\|scale\|left"` | Enter animation, with `data-reveal-delay` |
 | `data-parallax="12"` | Scroll-linked vertical drift, value is % of travel |
@@ -211,19 +195,18 @@ Components stay declarative and opt into behaviour with attributes:
 | `data-count="120"` | Number counts up when scrolled into view |
 | `data-autoplay-video` | Video plays only while on screen |
 
-Elements carrying `data-reveal` or `data-split` start at `opacity: 0`. If
-anything in the boot sequence throws, `motion.ts` adds `no-motion` to `<html>`,
-which restores full opacity — a JavaScript failure can never leave the page
-blank. `prefers-reduced-motion` is honoured throughout, including the CSS-only
-orbit rotation in the hero.
+The landing currently uses only the hero attributes and `data-marquee`; the
+rest are available but unused, on purpose (see the motion budget above).
+
+Pre-animation states never depend on the script having run. The hero's are
+gated on `html.js` (set inline in `<head>`) and on
+`prefers-reduced-motion: no-preference`; `data-reveal` and `data-split` start at
+`opacity: 0`, and if anything in the boot sequence throws, `motion.ts` adds
+`no-motion` to `<html>`, which restores them. A JavaScript failure can never
+leave the page blank.
 
 Lenis owns the scroll position, so ScrollTrigger reads from it and GSAP's ticker
-drives the RAF loop; anchor links are routed through Lenis too. Changing any of
-that makes pinned sections drift a frame behind the content.
-
-The process section is the one pinned rail: on desktop it holds still while the
-four phases travel sideways, and below 1024px it degrades to a swipeable list
-with scroll snapping.
+drives the RAF loop; anchor links are routed through Lenis too.
 
 ## The contact form
 
@@ -260,8 +243,10 @@ is derived from it by
 node scripts/build-brand-assets.mjs
 ```
 
-which writes `src/assets/brand/globin-mark.png` (the mark with a reconstructed
-alpha channel), the four favicons in `public/`, and `public/og-image.png`. The
+which writes `src/assets/brand/globin-mark-alpha.png` (the mark with a reconstructed
+alpha channel), the four favicons in `public/` (transparent, except the iOS
+home-screen icon, which iOS would fill with black, so it sits on white), and
+`public/og-image.png`. The
 outputs are committed rather than built on the fly: they change only when the
 logo does, and a fresh clone should not need the script to have run.
 
@@ -271,9 +256,11 @@ instead of leaving a hard cut-out halo. The master itself must never be placed
 in the layout — over the hero gradient its dark square shows as a tile. Use
 `brand.mark` from `src/data/media.ts`.
 
-Re-run the script after replacing the master, and check the result over the hero
-gradient: a visible dark box around the mark means the background colour
-constant in the script no longer matches the new file.
+Re-run the script after replacing the master, and check the result on white: a
+grey box around the mark means the background colour constant or the noise
+floor in the script no longer matches the new file. (The noise floor exists
+because the master's backdrop carries compression noise a few steps off flat;
+without it that noise becomes a faint grey tile on the white page.)
 
 **Still missing:** a higher-resolution master (400px is the ceiling today) and a
 single-colour version of the mark. The silhouette cannot be derived — the
@@ -282,32 +269,23 @@ That one needs drawing.
 
 ### Backdrops
 
-No generated image is used anywhere. Two were tried and both were dropped: a
-ribbon render for the hero lost to the built backdrop, and a node-network
-texture behind the process section was competing with the four cards moving
-across it. Both are kept in `media-source/gemini/`, outside version control, in
-case a future section wants one.
-
-Every ground on the page is drawn in CSS from the brand's own geometry: an
-off-canvas wash, the `.column-rules` twelve-column grid, the orbit motif in the
-hero, and grain. The hero anchors its wash top-left, the process section anchors
-its own top-right — same vocabulary, opposite corner, so the page rhymes rather
-than repeats.
-
-Two things to preserve. The wash is anchored **off-canvas**: a gradient whose
-centre you can find reads as a glow, and the glow is the tell of a generated
-backdrop. And `.column-rules` lives in `global.css`, not scoped in a component —
-two sections use it now, and Astro's scoped styles would have silently applied
-to only one of them.
+No photography and no generated image is used. The reference cuts its hero
+notches into a photograph; here the panel is the brand drawn at scale instead —
+the mark on its own backdrop, with the two orbits of the logo turning around it
+and a teal wash anchored off-canvas in the far corner. The services preview and
+the contact band reuse the same wash. Renders tried earlier are kept in
+`media-source/gemini/`, outside version control.
 
 ## Adding a section
 
-1. Put the content in a new `src/data/<thing>.ts`, typed and exported as a plain
-   array. Copy does not live in markup.
+1. Put the copy in both `src/i18n/es.ts` and `src/i18n/en.ts`, adding its shape
+   to `Content` in `src/i18n/types.ts`. Facts that do not translate (numbers,
+   URLs, images) go in `src/data/`. Copy does not live in markup.
 2. Build `src/components/<Thing>.astro` around `Section.astro`, which supplies
-   the numbered eyebrow, the split headline and the spacing.
-3. Compose it in `src/pages/index.astro`, keeping the indices contiguous.
-4. Add the anchor to `nav` in `src/data/site.ts`.
+   the label, the display title, the standfirst, an optional action on the
+   right (`slot="aside"`) and the spacing.
+3. Compose it in `src/components/Page.astro`, which both language routes render.
+4. If the header should link to it, add it to `nav` in both `src/i18n/*.ts`.
 
 ## Deploy
 

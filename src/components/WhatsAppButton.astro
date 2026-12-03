@@ -1,0 +1,117 @@
+---
+import { whatsappLink } from '../data/site';
+import { useContent, toLang } from '../i18n';
+import Icon from './Icon.astro';
+
+/**
+ * Floating WhatsApp button, after 21st.dev's "Expanding Icon Button": a circle
+ * at rest that opens into a pill with its label on hover or focus. The label
+ * is real text inside the link at all times — only its width is animated — so
+ * the accessible name never depends on the hover state.
+ *
+ * Ink with a teal glyph rather than WhatsApp green: the green would be a third
+ * colour on a page that has two. The glyph is recognisable on its own.
+ *
+ * It stays out of the way where WhatsApp is already on screen: hidden over the
+ * hero (which has its own WhatsApp button) and while the contact band or the
+ * footer is in view (both list the number). Hidden means `visibility: hidden`,
+ * so it also leaves the tab order. The hiding is gated on `html.js`, so
+ * without a script the button is simply always there.
+ *
+ * Skipped entirely while no number is on file (src/data/site.ts).
+ */
+const t = useContent(toLang(Astro.currentLocale));
+const href = whatsappLink(t.form.prefilled);
+---
+
+{
+  href && (
+    <a href={href} target="_blank" rel="noopener" class="wa-fab on-dark group">
+      <Icon name="whatsapp-logo" class="size-6 shrink-0 text-brand-accent" />
+      <span class="wa-label">{t.actions.whatsapp}</span>
+    </a>
+  )
+}
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: clamp(1rem, 2.5vw, 1.75rem);
+    bottom: clamp(1rem, 2.5vw, 1.75rem);
+    /* Under the mobile menu panel (z-40), over everything else. */
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    background: var(--color-ink-950);
+    color: var(--color-bone);
+    box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--color-ink-950) 70%, transparent);
+    transition:
+      opacity 0.4s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo),
+      visibility 0.4s;
+  }
+
+  :global(html.js) .wa-fab:not(.is-shown) {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1rem) scale(0.9);
+    pointer-events: none;
+  }
+
+  .wa-label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 0;
+    transition:
+      max-width 0.5s var(--ease-out-expo),
+      padding 0.5s var(--ease-out-expo),
+      opacity 0.3s var(--ease-out-expo);
+  }
+
+  .wa-fab:hover .wa-label,
+  .wa-fab:focus-visible .wa-label {
+    max-width: 14rem;
+    padding-left: 0.65rem;
+    padding-right: 0.25rem;
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('.wa-fab');
+
+  if (fab) {
+    const hero = document.getElementById('inicio');
+    const quiet = [document.getElementById('contacto'), document.querySelector('footer')].filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+
+    let overHero = Boolean(hero);
+    const quietInView = new Set<Element>();
+    const render = () => fab.classList.toggle('is-shown', !overHero && quietInView.size === 0);
+
+    if (hero) {
+      new IntersectionObserver(([entry]) => {
+        overHero = entry.isIntersecting;
+        render();
+      }).observe(hero);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) quietInView.add(entry.target);
+        else quietInView.delete(entry.target);
+      }
+      render();
+    });
+    quiet.forEach((el) => observer.observe(el));
+
+    render();
+  }
+</script>

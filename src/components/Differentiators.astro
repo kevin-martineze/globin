@@ -1,47 +1,104 @@
 ---
-import Section from './Section.astro';
 import { useContent, toLang } from '../i18n';
+import Icon, { type IconName } from './Icon.astro';
 
 /**
- * Five claims as full-width rows rather than cards: they are sentences, not
- * items, and a row lets the type stay large enough to be read as a statement.
- * The accent rule on the left grows on hover — the only movement in the
- * section, so it stays legible as a pointer rather than as decoration.
+ * The five commitments (brief §5) as a bento, after 21st.dev's "Colorful Bento
+ * Grid" and the reference's mixed grid: one large dark card carries the section
+ * title, the five claims fill the cells around it.
+ *
+ * Exactly one cell is teal. It is the first commitment — understanding before
+ * building — because the brief puts it first and the rest of the method hangs
+ * from it. The other four share the mist ground: a grid of five colours would
+ * be a third, fourth and fifth colour on a two-colour brand.
+ *
+ * No numbers: the commitments are not a sequence. Each cell carries a glyph
+ * for its claim instead (understand, prioritise, talk, grow, stay), in the
+ * brief's order; they are decorative, the title says it.
  */
 const t = useContent(toLang(Astro.currentLocale));
+const areas = ['a', 'b', 'c', 'd', 'e'];
+const icons: IconName[] = ['lightbulb', 'target', 'chats-circle', 'trend-up', 'handshake'];
 ---
 
-<Section
-  id="diferenciadores"
-  label={t.differentiators.label}
-  title={t.differentiators.title}
-  intro={t.differentiators.intro}
->
-  <ul class="border-t hairline">
-    {
-      t.differentiators.items.map((item, index) => (
-        <li class="group border-b hairline" data-reveal data-reveal-delay={index * 0.05}>
-          <div class="relative grid gap-4 py-8 lg:grid-cols-12 lg:gap-10 lg:py-10">
+<section id="diferenciadores" class="scroll-mt-24 py-20 lg:py-32">
+  <div class="shell">
+    <div class="bento">
+      <div class="on-dark flex flex-col justify-between gap-10 rounded-[var(--radius-panel)] bg-ink-950 p-8 text-bone sm:p-10 lg:p-12" style="grid-area: lead">
+        <p class="label self-start">{t.differentiators.label}</p>
+        <div>
+          <h2
+            class="display text-[clamp(2rem,3.8vw,3.5rem)]"
+            set:html={t.differentiators.title}
+          />
+          <p class="mt-6 max-w-[46ch] text-base leading-relaxed text-muted lg:text-lg">
+            {t.differentiators.intro}
+          </p>
+        </div>
+      </div>
+
+      {
+        t.differentiators.items.map((item, index) => (
+          <article
+            class:list={[
+              'flex flex-col rounded-[var(--radius-panel)] p-7 sm:p-8',
+              index === 0 ? 'bg-brand-accent' : 'bg-mist',
+            ]}
+            style={`grid-area: ${areas[index]}`}
+          >
             <span
-              class="absolute top-0 -left-[var(--gutter)] hidden h-full w-px bg-brand-accent/0 transition-colors duration-500 group-hover:bg-brand-accent/60 lg:block"
+              class:list={[
+                'grid size-12 place-items-center rounded-2xl',
+                index === 0 ? 'bg-ink-950 text-brand-accent' : 'bg-paper text-brand-deep',
+              ]}
               aria-hidden="true"
-            />
-
-            <div class="flex items-baseline gap-5 lg:col-span-5">
-              <span class="text-xs text-brand-accent/70 tabular-nums">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3 class="display-tight text-[clamp(1.4rem,2.4vw,2.1rem)] text-bone">
-                {item.title}
-              </h3>
+            >
+              <Icon name={icons[index] ?? 'lightbulb'} class="size-7" />
+            </span>
+            <div class="mt-auto pt-8">
+              <h3 class="title text-[1.3rem] text-ink-950">{item.title}</h3>
+              <p
+                class:list={[
+                  'mt-3 text-[0.95rem] leading-relaxed',
+                  index === 0 ? 'text-ink-950/80' : 'text-slate',
+                ]}
+              >
+                {item.body}
+              </p>
             </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
 
-            <p class="text-sm leading-relaxed text-muted lg:col-span-7 lg:text-base">
-              {item.body}
-            </p>
-          </div>
-        </li>
-      ))
+<style>
+  .bento {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-areas: 'lead' 'a' 'b' 'c' 'd' 'e';
+  }
+
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'lead lead'
+        'a b'
+        'c d'
+        'e e';
     }
-  </ul>
-</Section>
+  }
+
+  @media (min-width: 1024px) {
+    .bento {
+      gap: 1rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        'lead lead a'
+        'lead lead b'
+        'c d e';
+    }
+  }
+</style>

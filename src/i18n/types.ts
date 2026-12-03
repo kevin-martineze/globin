@@ -38,6 +38,12 @@ export interface Engagement {
   name: string;
   summary: string;
   items: string[];
+  /**
+   * Corner ribbon on the highlighted card. A description of the engagement,
+   * never a ranking: the brief does not recommend one model over the other, so
+   * the ribbon cannot say "recommended".
+   */
+  ribbon?: string;
 }
 
 export interface FaqItem {
@@ -58,14 +64,14 @@ export interface Content {
   };
 
   nav: { label: string; href: string }[];
-  /** Superset of `nav`, for the index rail. Same `href`s. */
-  sections: { label: string; href: string }[];
 
   actions: {
     primary: string;
     whatsapp: string;
     email: string;
     services: string;
+    /** Brief §9 CTA, used where the reader is weighing an engagement. */
+    quote: string;
     skipToContent: string;
     /** Visible label on the mobile trigger, and its accessible name. */
     menu: string;
@@ -75,8 +81,16 @@ export interface Content {
 
   hero: {
     kicker: { left: string; right: string };
-    /** `<em>` marks the brand word; it renders upright in the accent colour. */
-    headline: string;
+    /**
+     * The headline, pre-broken into lines. From 768px up each line is cut into
+     * the hero panel as its own notch, and the notches only join cleanly when
+     * every line is shorter than the one above it — so the breaks are part of
+     * the copy, chosen per language, and must keep that order. Read together
+     * they are the tagline the brief chose for the first version ("Tagline
+     * elegida"), verbatim. The brief's §9 hero sentence was tried first and
+     * replaced at the owner's request; it is still the standfirst's subject.
+     */
+    lines: string[];
     standfirst: string;
   };
 

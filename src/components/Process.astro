@@ -1,83 +1,47 @@
 ---
 import { useContent, toLang } from '../i18n';
-
-const t = useContent(toLang(Astro.currentLocale));
+import Section from './Section.astro';
+import Icon, { type IconName } from './Icon.astro';
 
 /**
- * The method as a pinned horizontal rail (`data-rail` in motion.ts): on desktop
- * the section holds still while the four phases travel sideways, which makes
- * the sequence physical instead of just numbered.
+ * The method in four phases (brief §6). These are a sequence, so they are
+ * numbered — the one place on the page where numbers are information.
  *
- * Below 1024px the rail is never pinned — it stays a plain swipeable list with
- * scroll snapping, which is what a phone expects and costs no extra code.
- *
- * The backdrop is deliberately the quietest on the page. A generated node
- * texture sat here and was removed: this section already has four cards moving
- * sideways, and a busy ground behind them turned motion into noise. What is
- * left is the hero's own vocabulary — one off-canvas wash and the column rules
- * — anchored to the opposite corner, so the page rhymes instead of repeating.
+ * It used to be a pinned horizontal rail. The redesign keeps a single
+ * orchestrated motion, the hero's entrance; a second scroll-jacking moment
+ * would compete with it, and four short cards read fine side by side.
  */
+const t = useContent(toLang(Astro.currentLocale));
+
+/** One glyph per phase, in the brief's order: understand, design, build, launch. */
+const icons: IconName[] = ['magnifying-glass', 'compass-tool', 'code', 'rocket-launch'];
 ---
 
-<section
-  id="proceso"
-  data-rail
-  class="relative flex flex-col justify-center overflow-hidden py-24 lg:min-h-screen lg:py-0"
->
-  <!-- Wash anchored off-canvas on the right, mirroring the hero's, which is
-       anchored top-left. Same treatment, opposite corner: the page turns over
-       instead of repeating itself. -->
-  <div
-    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(95%_85%_at_112%_18%,var(--color-brand-core)_0%,transparent_58%)]"
-  >
-  </div>
-
-  <div class="column-rules mask-fade-b pointer-events-none absolute inset-0 -z-10"></div>
-
-  <div class="shell">
-    <div class="max-w-3xl">
-      <p class="eyebrow mb-6" data-reveal="fade">{t.process.label}</p>
-      <h2
-        class="display text-[clamp(2.1rem,4.6vw,4.2rem)] text-bone"
-        data-split
-        set:html={t.process.title}
-      />
-      <p class="mt-6 max-w-xl text-base leading-relaxed text-muted" data-reveal>
-        {t.process.intro}
-      </p>
-    </div>
-  </div>
-
-  <div
-    data-rail-track
-    class="mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[var(--gutter)] pb-4 lg:mt-20 lg:snap-none lg:overflow-visible lg:pb-0"
-  >
+<Section id="proceso" label={t.process.label} title={t.process.title} intro={t.process.intro} class="bg-mist">
+  <ol class="grid gap-3 md:grid-cols-2 lg:grid-cols-4 lg:gap-4">
     {
-      t.process.phases.map((phase) => (
-        <article class="card flex w-[82vw] max-w-[24rem] shrink-0 snap-start flex-col p-8 lg:w-[26rem] lg:max-w-none lg:p-10">
-          <div class="flex items-center gap-4">
-            <span class="text-xs text-brand-accent tabular-nums">{phase.index}</span>
-            <span class="h-px flex-1 bg-[var(--edge)]" aria-hidden="true" />
+      t.process.phases.map((phase, index) => (
+        <li class="flex flex-col rounded-[var(--radius-panel)] bg-paper p-7 lg:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <span class="display text-[2.75rem] text-brand-deep tabular-nums">{phase.index}</span>
+            <span class="grid size-12 place-items-center rounded-2xl bg-mist" aria-hidden="true">
+              <Icon name={icons[index] ?? 'code'} class="size-7 text-brand-deep" />
+            </span>
           </div>
+          <h3 class="title mt-8 text-[1.3rem] text-ink-950">{phase.title}</h3>
+          <p class="mt-4 flex-1 text-[0.95rem] leading-relaxed text-slate">{phase.body}</p>
 
-          <h3 class="display-tight mt-7 text-[1.7rem] text-bone">{phase.title}</h3>
-          <p class="mt-5 flex-1 text-sm leading-relaxed text-muted">{phase.body}</p>
-
-          {/* The brief's original eight stages, kept visible under the summary so
-              the simplification never hides the method. */}
-          <ul class="mt-8 flex flex-wrap gap-2 border-t hairline pt-6">
+          {/* The brief's original eight stages, kept visible under each phase
+              so the simplification never hides the method. */}
+          <ul class="mt-8 flex flex-wrap gap-2">
             {phase.stages.map((stage) => (
-              <li class="rounded-full border hairline px-3.5 py-1.5 text-xs text-bone/60">
-                {stage}
-              </li>
+              <li class="chip bg-mist">{stage}</li>
             ))}
           </ul>
-        </article>
+        </li>
       ))
     }
-  </div>
+  </ol>
 
-  <p class="shell mt-10 max-w-xl text-xs leading-relaxed text-muted lg:mt-12">
-    {t.process.note}
-  </p>
-</section>
+  <p class="mt-10 max-w-[62ch] text-sm leading-relaxed text-slate">{t.process.note}</p>
+</Section>

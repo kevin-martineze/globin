@@ -4,7 +4,7 @@ import { site } from '../data/site';
 import { useContent, toLang, localePath, languages } from '../i18n';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import SideIndex from '../components/SideIndex.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
 
 interface Props {
   title?: string;
@@ -53,6 +53,10 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    <!-- Gates the hero's pre-animation state (global.css): without a script the
+         hero renders as it is, never hidden waiting for motion.ts. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+
     <!--
       First-visit language redirect, inline and before paint so a mismatched
       page never flashes.
@@ -82,9 +86,11 @@ const jsonLd = {
       })();
     </script>
 
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* `?v=` because browsers keep favicons in a cache of their own that a
+        normal reload does not clear; bump it whenever the icons change. */}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="canonical" href={canonical.href} />
 
     {/* Tells search engines the two versions are the same page in two
@@ -107,8 +113,8 @@ const jsonLd = {
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <!-- Matches --color-ink-950, which is the logo's own backdrop colour. -->
-    <meta name="theme-color" content="#091016" />
+    <!-- Matches --color-paper, the page ground. -->
+    <meta name="theme-color" content="#ffffff" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -125,17 +131,17 @@ const jsonLd = {
   <body>
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:rounded-full focus:bg-bone focus:px-5 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-950"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[999] focus:rounded-full focus:bg-ink-950 focus:px-5 focus:py-2 focus:text-sm focus:font-semibold focus:text-bone"
     >
       {t.actions.skipToContent}
     </a>
 
     <Header />
-    <SideIndex />
     <main id="contenido">
       <slot />
     </main>
     <Footer />
+    <WhatsAppButton />
 
     <script>
       import '../lib/motion';

@@ -193,27 +193,65 @@ function initHorizontalRails() {
 }
 
 /**
- * Hero: the media drifts and the veil darkens as you scroll past it. Works for
- * either an image or a video hero — the video-only bits are guarded.
+ * Hero: the page's one orchestrated entrance. The panel unrolls top to bottom,
+ * the headline lines rise out of their notches, then the kicker and actions
+ * settle in. After that the panel's contents drift slowly as you scroll away.
+ *
+ * The hidden starting states live in global.css behind `html.js` and
+ * `prefers-reduced-motion: no-preference`, so they never apply without this.
+ * Nothing here clears them back to the stylesheet: the end state is written
+ * inline, because clearing would hand the element back to the hidden rule.
  */
 function initHero() {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (!hero || reduced) return;
 
+  const panel = hero.querySelector<HTMLElement>('[data-hero-panel]');
   const media = hero.querySelector<HTMLElement>('[data-hero-media]');
-  const veil = hero.querySelector<HTMLElement>('[data-hero-veil]');
+  const lines = hero.querySelectorAll<HTMLElement>('[data-hero-line] > span');
+  const fades = hero.querySelectorAll<HTMLElement>('[data-hero-fade]');
+  // Lines only rise where they sit in notches (768px up). Below that they are
+  // set straight to rest, so a later resize into the notch layout cannot pick
+  // up the hidden CSS state for them.
+  const notched = window.matchMedia('(min-width: 768px)').matches;
 
-  gsap
-    .timeline({
-      scrollTrigger: {
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
+  const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+  if (panel) {
+    const radius = getComputedStyle(panel).borderTopRightRadius;
+    intro.fromTo(
+      panel,
+      { clipPath: `inset(0% 0% 100% 0% round ${radius})` },
+      {
+        clipPath: `inset(0% 0% 0% 0% round ${radius})`,
+        duration: 1.4,
+        ease: 'expo.inOut',
+        onComplete: () => {
+          panel.style.clipPath = 'none';
+        },
       },
-    })
-    .to(media, { scale: 1.14, yPercent: 8, ease: 'none' }, 0)
-    .to(veil, { opacity: 0.9, ease: 'none' }, 0);
+      0,
+    );
+  }
+
+  if (notched) intro.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.09 }, 0.45);
+  else gsap.set(lines, { yPercent: 0 });
+
+  intro.fromTo(
+    fades,
+    { opacity: 0, y: 16 },
+    { opacity: 1, y: 0, duration: 1, stagger: 0.1, clearProps: 'transform' },
+    0.85,
+  );
+
+  if (media) {
+    gsap.to(media, {
+      scale: 1.08,
+      yPercent: 6,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
 }
 
 /**
@@ -230,17 +268,6 @@ function initInViewVideos() {
       { threshold: 0.35 },
     );
     observer.observe(video);
-  });
-}
-
-/** Header collapses to a compact bar once the hero is behind you. */
-function initHeader() {
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  if (!header) return;
-
-  ScrollTrigger.create({
-    start: 'top -80',
-    onUpdate: (self) => header.classList.toggle('is-stuck', self.scroll() > 80),
   });
 }
 
@@ -264,7 +291,6 @@ function initCounters() {
 
 function boot() {
   initSmoothScroll();
-  initHeader();
   initSplitHeadings();
   initReveals();
   initParallax();
