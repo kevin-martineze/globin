@@ -1,200 +1,349 @@
 ---
+import { Image } from 'astro:assets';
 import { site, whatsappLink } from '../data/site';
+import { brand } from '../data/media';
 import { useContent, toLang } from '../i18n';
+import Button from './Button.astro';
 
 /**
- * Hero.
+ * Hero, after the reference the owner chose (desarrollados.com.ar): a large
+ * rounded panel with the headline cut into its top-left corner, one notch per
+ * line, and a smaller notch in the opposite corner for the kicker.
  *
- * The backdrop is built, not shot — there is no photography and none is coming.
- * What it is built from matters, though: the first version used a centred glow
- * plus a scattered node mesh, which is the exact backdrop every AI image
- * generator produces and every dark SaaS template ships.
+ * The reference cuts its notches into a photograph. There is no photography
+ * here and none is coming (src/data/media.ts), so the panel is the brand drawn
+ * at architectural scale instead: the sphere from the logo with its two orbits,
+ * on the logo's own backdrop, with a teal wash from the far corner.
  *
- * This one draws the logo instead. The mark is a sphere with two ribbons
- * orbiting it and ending in arrowheads; the backdrop is those orbits at
- * architectural scale, tilted into perspective and turning slowly in opposite
- * directions. Same idea, brand-specific geometry.
+ * How the notches join: each line is a paper-coloured tab with a rounded
+ * bottom-right corner, and a small inverse-radius square (`::after`) where its
+ * right edge meets the panel. Those two shapes only meet cleanly when every
+ * line is shorter than the one above it — which is why the copy supplies the
+ * line breaks (`hero.lines`) rather than letting the browser choose them. The
+ * radius is in `em`, so the whole shape scales with the type and the breaks
+ * hold at every width the notches are shown at.
  *
- * The other change is the grid: column rules rather than graph paper. Twelve
- * verticals read as a layout structure, and they line up with the type instead
- * of sitting behind it as texture.
+ * Below 768px there are no notches: the lines flow as one headline above the
+ * panel, which becomes a picture under the call to action.
+ *
+ * The entrance is the page's one orchestrated motion (motion.ts, `initHero`):
+ * the panel unrolls top to bottom and the lines rise out of their tabs. The
+ * pre-animation state is gated on `html.js`, so without a script the hero is
+ * simply there.
  */
 const t = useContent(toLang(Astro.currentLocale));
 const whatsapp = whatsappLink(t.form.prefilled);
 ---
 
-<section
-  id="inicio"
-  data-hero
-  class="grain relative flex min-h-[92svh] items-end overflow-hidden pt-36 pb-16 lg:min-h-screen lg:pb-24"
->
-  <div data-hero-media class="pointer-events-none absolute inset-0 -z-20">
-    <!-- Brand wash anchored off-canvas at the top-left corner. Off-canvas is the
-         point: a gradient whose centre you can find reads as a glow, and a glow
-         is the tell. -->
-    <div
-      class="absolute inset-0 bg-[radial-gradient(125%_105%_at_-12%_-18%,var(--color-brand-mid)_0%,var(--color-brand-core)_28%,transparent_62%)]"
-    >
-    </div>
-
-    <!-- Twelve column rules, aligned to the shell so they land on the type. -->
-    <div class="column-rules mask-fade-b absolute inset-0"></div>
-
-    {/* Parked in the upper right. The section is bottom-aligned, so the headline
-        occupies the lower left — the orbits stay out of its way instead of
-        crossing the type. */}
-    <svg
-      class="orbits absolute top-[2%] right-[-16%] h-[62%] w-[82%] opacity-80 lg:right-[-7%] lg:h-[76%] lg:w-[48%] lg:opacity-100"
-      viewBox="0 0 100 100"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <marker
-          id="orbit-arrow-teal"
-          viewBox="0 0 10 10"
-          refX="6"
-          refY="5"
-          markerWidth="5"
-          markerHeight="5"
-          orient="auto-start-reverse"
-        >
-          <path d="M0 1.5 L8 5 L0 8.5 z" fill="currentColor" class="text-brand-accent" />
-        </marker>
-        <marker
-          id="orbit-arrow-bone"
-          viewBox="0 0 10 10"
-          refX="6"
-          refY="5"
-          markerWidth="5"
-          markerHeight="5"
-          orient="auto-start-reverse"
-        >
-          <path d="M0 1.5 L8 5 L0 8.5 z" fill="currentColor" class="text-bone/45" />
-        </marker>
-      </defs>
-
-      <!-- The sphere the ribbons wrap: a hairline, never a filled shape. -->
-      <circle cx="50" cy="50" r="30" class="stroke-bone/[0.07]" stroke-width="0.25" />
-      <circle cx="50" cy="50" r="44" class="stroke-bone/[0.04]" stroke-width="0.25" />
-
-      {/* Each orbit is tilted by a static outer group and turned by an inner one,
-          so the perspective holds still while the ribbon travels around it. */}
-      <g class="tilt-a">
-        <g class="spin-a">
-          <path
-            d="M 80 50 A 30 30 0 1 1 34.6 24.0"
-            class="stroke-brand-accent/55"
-            stroke-width="0.5"
-            stroke-linecap="round"
-            marker-end="url(#orbit-arrow-teal)"
-          />
-        </g>
-      </g>
-
-      <g class="tilt-b">
-        <g class="spin-b">
-          <path
-            d="M 20 50 A 30 30 0 1 1 65.4 76.0"
-            class="stroke-bone/25"
-            stroke-width="0.4"
-            stroke-linecap="round"
-            marker-end="url(#orbit-arrow-bone)"
-          />
-        </g>
-      </g>
-    </svg>
-  </div>
-
-  {/* Veils sit outside `[data-hero-media]` so they hold still while the render
-      drifts under them on scroll. The side one is what guarantees headline
-      contrast at any viewport width. */}
-  <div
-    class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/95 via-ink-950/70 to-transparent"
-  >
-  </div>
-
-  <!-- motion.ts drives this one to 0.9 on scroll, so the headline stays legible
-       as the section leaves. -->
-  <div
-    data-hero-veil
-    class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-ink-950 via-ink-950/45 to-transparent opacity-70"
-  >
-  </div>
-
+<section id="inicio" data-hero class="pt-24 pb-14 lg:pb-20">
   <div class="shell">
-    <div class="max-w-4xl">
-      <p class="eyebrow mb-7 flex flex-wrap items-center gap-3" data-reveal="fade">
-        <span class="inline-block size-1.5 rounded-full bg-brand-accent"></span>
-        {t.hero.kicker.left}
-        <span class="text-bone/25">/</span>
-        {t.hero.kicker.right}
+    <div class="hero-grid">
+      <p class="hero-tag" data-hero-fade>
+        <span>{t.hero.kicker.left}</span>
+        <span class="tag-dot" aria-hidden="true"></span>
+        <span>{t.hero.kicker.right}</span>
       </p>
 
-      <h1
-        class="display text-glow max-w-[15ch] text-[clamp(2.4rem,6.4vw,5.6rem)] text-bone"
-        data-split
-        set:html={t.hero.headline}
-      />
-
-      <p
-        class="mt-9 max-w-2xl text-lg leading-relaxed text-muted"
-        data-reveal
-        data-reveal-delay="0.1"
-      >
-        {t.hero.standfirst}
-      </p>
-
-      <div class="mt-11 flex flex-wrap gap-4" data-reveal data-reveal-delay="0.2">
-        <a
-          href={site.ctaHref}
-          class="group relative overflow-hidden rounded-full bg-brand-accent px-7 py-4 text-sm font-medium text-ink-950"
-        >
-          <span
-            class="absolute inset-0 -translate-y-full bg-bone transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0"
-          ></span>
-          <span class="relative">{t.actions.primary}</span>
-        </a>
-
+      <h1 class="hero-title display">
         {
-          whatsapp ? (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener"
-              class="rounded-full border hairline px-7 py-4 text-sm text-bone transition-colors duration-300 hover:border-bone"
-            >
-              {t.actions.whatsapp}
-            </a>
-          ) : (
-            <a
-              href="#servicios"
-              class="rounded-full border hairline px-7 py-4 text-sm text-bone transition-colors duration-300 hover:border-bone"
-            >
-              {t.actions.services}
-            </a>
-          )
+          t.hero.lines.map((line) => (
+            <>
+              <span class="notch-line">
+                <span class="notch-clip" data-hero-line>
+                  <span>{line}</span>
+                </span>
+              </span>{' '}
+            </>
+          ))
         }
+      </h1>
+
+      <div class="hero-foot" data-hero-fade>
+        <p class="max-w-[52ch] text-base leading-relaxed text-slate lg:text-lg">
+          {t.hero.standfirst}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button href={site.ctaHref}>{t.actions.primary}</Button>
+          {
+            whatsapp ? (
+              <Button href={whatsapp} variant="ghost" external>
+                {t.actions.whatsapp}
+              </Button>
+            ) : (
+              <Button href="#servicios" variant="ghost">
+                {t.actions.services}
+              </Button>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="hero-panel grain" data-hero-panel aria-hidden="true">
+        <div data-hero-media class="absolute inset-0">
+          <div
+            class="absolute inset-0 bg-[radial-gradient(115%_120%_at_100%_100%,var(--color-brand-mid)_0%,var(--color-brand-core)_34%,transparent_70%)]"
+          >
+          </div>
+
+          <div class="orbit-stage">
+            <svg class="orbits absolute inset-0 size-full" viewBox="0 0 100 100" fill="none">
+              <defs>
+                <marker
+                  id="orbit-arrow-teal"
+                  viewBox="0 0 10 10"
+                  refX="6"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M0 1.5 L8 5 L0 8.5 z" fill="currentColor" class="text-brand-accent" />
+                </marker>
+                <marker
+                  id="orbit-arrow-silver"
+                  viewBox="0 0 10 10"
+                  refX="6"
+                  refY="5"
+                  markerWidth="5"
+                  markerHeight="5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M0 1.5 L8 5 L0 8.5 z" fill="currentColor" class="text-brand-spark/60" />
+                </marker>
+              </defs>
+
+              <circle cx="50" cy="50" r="30" class="stroke-bone/[0.08]" stroke-width="0.25" />
+              <circle cx="50" cy="50" r="44" class="stroke-bone/[0.05]" stroke-width="0.25" />
+
+              {/* Each orbit is tilted by a static outer group and turned by an
+                  inner one, so the perspective holds still while the ribbon
+                  travels around the sphere. */}
+              <g class="tilt-a">
+                <g class="spin-a">
+                  <path
+                    d="M 80 50 A 30 30 0 1 1 34.6 24.0"
+                    class="stroke-brand-accent/70"
+                    stroke-width="0.5"
+                    stroke-linecap="round"
+                    marker-end="url(#orbit-arrow-teal)"
+                  />
+                </g>
+              </g>
+              <g class="tilt-b">
+                <g class="spin-b">
+                  <path
+                    d="M 20 50 A 30 30 0 1 1 65.4 76.0"
+                    class="stroke-brand-spark/40"
+                    stroke-width="0.4"
+                    stroke-linecap="round"
+                    marker-end="url(#orbit-arrow-silver)"
+                  />
+                </g>
+              </g>
+            </svg>
+
+            <Image
+              src={brand.mark.src}
+              alt=""
+              widths={[240, 400]}
+              sizes="(min-width: 768px) 15rem, 10rem"
+              loading="eager"
+              class="mark absolute top-1/2 left-1/2 w-[38%] -translate-x-1/2 -translate-y-1/2 object-contain"
+            />
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div
-    class="pointer-events-none absolute right-[var(--gutter)] bottom-10 hidden items-center gap-3 lg:flex"
-    aria-hidden="true"
-  >
-    <span class="eyebrow">{t.meta.tagline}</span>
-    <span class="block h-12 w-px bg-gradient-to-b from-brand-accent/60 to-transparent"></span>
   </div>
 </section>
 
 <style>
-  /* The orbits. Tilt is static; only the inner group turns, which is what makes
-     the ribbon look like it is travelling around a sphere rather than a flat
-     circle spinning in place.
+  /* Phone order: kicker, headline, standfirst and actions, then the panel as a
+     picture. The DOM is in that order too, so reading order is right at every
+     width; from 768px up the grid stacks the first three into one cell. */
+  .hero-grid {
+    display: grid;
+    grid-template-areas: 'tag' 'title' 'foot' 'panel';
+    gap: 1.5rem;
+  }
 
-     `transform-box: view-box` is required for the rotation to happen around the
-     viewBox centre instead of the path's own bounding box. */
+  .hero-tag {
+    grid-area: tag;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-slate);
+  }
+
+  .tag-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-brand-accent);
+  }
+
+  .hero-title {
+    grid-area: title;
+    font-size: clamp(2rem, 9vw, 2.75rem);
+  }
+
+  .hero-foot {
+    grid-area: foot;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .hero-panel {
+    grid-area: panel;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-panel);
+    background: var(--color-ink-950);
+  }
+
+  /* A square stage for the sphere, held to the panel's right half where the
+     notches never reach. */
+  .orbit-stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(92%, 34rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  @media (min-width: 768px) {
+    .hero-grid {
+      grid-template-areas: 'stage' 'foot';
+      gap: 2.25rem;
+    }
+
+    .hero-title,
+    .hero-panel,
+    .hero-tag {
+      grid-area: stage;
+    }
+
+    .hero-panel {
+      aspect-ratio: auto;
+      /* Leaves room under it for the standfirst and the buttons, so both
+         calls to action are above the fold on a 1280×800 laptop. */
+      height: clamp(26rem, calc(100svh - 19.5rem), 42rem);
+    }
+
+    .orbit-stage {
+      left: auto;
+      right: -4%;
+      width: min(62%, 40rem);
+      transform: translateY(-50%);
+    }
+
+    .hero-foot {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem 3rem;
+      flex-wrap: wrap;
+    }
+
+    /* --- The notches ------------------------------------------------ */
+    .hero-title {
+      --r: 0.45em;
+      z-index: 2;
+      align-self: start;
+      justify-self: start;
+      font-size: clamp(2.6rem, 5.6vw, 5.25rem);
+    }
+
+    .notch-line {
+      position: relative;
+      display: block;
+      width: fit-content;
+      padding: 0.06em 0.42em 0.1em 0;
+      border-bottom-right-radius: var(--r);
+      background: var(--color-paper);
+    }
+
+    /* Inverse corner where the tab's right edge meets the panel. */
+    .notch-line::after,
+    .notch-line:last-child::before {
+      content: '';
+      position: absolute;
+      width: var(--r);
+      height: var(--r);
+      background: radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--r) - 0.5px),
+        var(--color-paper) var(--r)
+      );
+    }
+
+    .notch-line::after {
+      top: 0;
+      left: 100%;
+    }
+
+    /* And once more under the last line, where the stack meets the panel's
+       left edge. */
+    .notch-line:last-child::before {
+      top: 100%;
+      left: 0;
+    }
+
+    .notch-clip {
+      display: block;
+      overflow: hidden;
+    }
+
+    .notch-clip > span {
+      display: block;
+    }
+
+    /* Kicker notch, bottom-right: same construction, mirrored. */
+    .hero-tag {
+      --rt: 1.1rem;
+      position: relative;
+      z-index: 2;
+      align-self: end;
+      justify-self: end;
+      padding: 0.95rem 0 0 1.4rem;
+      border-top-left-radius: var(--rt);
+      background: var(--color-paper);
+    }
+
+    .hero-tag::before,
+    .hero-tag::after {
+      content: '';
+      position: absolute;
+      width: var(--rt);
+      height: var(--rt);
+      background: radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--rt) - 0.5px),
+        var(--color-paper) var(--rt)
+      );
+    }
+
+    .hero-tag::before {
+      right: 0;
+      bottom: 100%;
+    }
+
+    .hero-tag::after {
+      right: 100%;
+      bottom: 0;
+    }
+  }
+
+  /* The orbits. Tilt is static; only the inner group turns, which is what makes
+     the ribbon look like it travels around a sphere rather than a flat circle
+     spinning in place. `transform-box: view-box` makes the rotation happen
+     around the viewBox centre instead of the path's own bounding box. */
   .orbits g {
     transform-box: view-box;
     transform-origin: 50px 50px;
@@ -207,9 +356,8 @@ const whatsapp = whatsappLink(t.form.prefilled);
     transform: rotate(28deg) scaleY(0.38);
   }
 
-  /* Slow enough to be noticed only on a second look. Two speeds and two
-     directions, so the pair never falls into step and starts reading as a
-     loading spinner. */
+  /* Two speeds, two directions, so the pair never falls into step and starts
+     reading as a loading spinner. */
   .spin-a {
     animation: orbit 68s linear infinite;
   }

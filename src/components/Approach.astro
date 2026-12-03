@@ -1,53 +1,114 @@
 ---
 import { useContent, toLang } from '../i18n';
+import Asterisk from './Asterisk.astro';
 
 /**
- * Problem and solution (brief §9). One section rather than two: the question
- * only works if the answer is in the same eyeful, and splitting them would put
- * a scroll break between a worry and its resolution.
+ * Problem and answer (brief §9), one block: the question only works if the
+ * answer is in the same eyeful. The reference pairs a picture with a white
+ * card; here the problem sits on the mist ground with its symptoms, and the
+ * answer is the dark card beside it — the problem is the setting, the answer is
+ * the object.
+ *
+ * The problem statement is a long question, so it is set in `.title`, not in
+ * the capitals the section titles use: a paragraph in capitals is not read.
+ *
+ * The answer card carries the page's argument as a drawing: three loose tools,
+ * tilted and apart, feeding one teal hub that hands on to a single ordered
+ * panel. It restates the copy — `aria-hidden` — and has no labels or figures.
  */
 const t = useContent(toLang(Astro.currentLocale));
 ---
 
-<section id="enfoque" class="relative py-24 lg:py-36">
+<section id="enfoque" class="scroll-mt-24 py-12 lg:py-20">
   <div class="shell">
-    <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
-      <div class="lg:col-span-7">
-        <p class="eyebrow mb-8" data-reveal="fade">{t.approach.label}</p>
-
-        <h2 class="display text-[clamp(1.8rem,3.4vw,3rem)] text-bone" data-split>
+    <div class="grid gap-3 rounded-[var(--radius-panel)] bg-mist p-3 sm:p-4 lg:grid-cols-12 lg:gap-4 lg:p-4">
+      <div class="p-4 sm:p-6 lg:col-span-7 lg:flex lg:flex-col lg:p-10">
+        <p class="label self-start bg-paper">{t.approach.label}</p>
+        <h2 class="title mt-6 max-w-[24ch] text-[clamp(1.6rem,2.9vw,2.6rem)] text-ink-950">
           {t.approach.problem}
         </h2>
 
-        <ul class="mt-12 grid gap-px overflow-hidden rounded-2xl border hairline">
+        <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-auto lg:pt-10">
           {
-            t.approach.symptoms.map((symptom, index) => (
-              <li
-                class="flex items-center gap-5 border-b hairline bg-ink-900/40 px-6 py-5 last:border-0"
-                data-reveal
-                data-reveal-delay={index * 0.06}
-              >
-                <span class="text-xs text-brand-accent/80 tabular-nums">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span class="text-sm leading-relaxed text-bone/85">{symptom}</span>
+            t.approach.symptoms.map((symptom) => (
+              <li class="flex items-start gap-3 rounded-2xl bg-paper p-5 text-[0.95rem] leading-relaxed text-ink-950">
+                <Asterisk class="mt-1" />
+                {symptom}
               </li>
             ))
           }
         </ul>
       </div>
 
-      <div class="lg:col-span-5">
-        <div class="card sticky top-28 p-8 lg:p-10" data-reveal="left">
-          <p class="eyebrow mb-6">{t.approach.answerLabel}</p>
+      <div
+        class="on-dark flex flex-col rounded-[calc(var(--radius-panel)-0.25rem)] bg-ink-950 p-7 text-bone sm:p-9 lg:col-span-5 lg:p-10"
+      >
+        <p class="label self-start">{t.approach.answerLabel}</p>
+        <p class="title mt-6 text-[clamp(1.4rem,2.2vw,1.95rem)]">{t.approach.solution}</p>
+        <p class="mt-5 leading-relaxed text-muted">{t.approach.detail}</p>
 
-          <p class="display-tight text-2xl leading-tight text-bone">{t.approach.solution}</p>
-          <p class="mt-6 text-sm leading-relaxed text-muted">{t.approach.detail}</p>
+        <svg
+          viewBox="0 0 420 200"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+          class="mt-10 h-auto w-full max-w-[26rem] lg:my-auto lg:py-6"
+        >
+          {[44, 100, 156].map((y) => (
+            <>
+              <path d={`M104 ${y} C 150 ${y} 148 100 190 100`} class="stroke-bone/10" stroke-width="2" />
+              <path d={`M104 ${y} C 150 ${y} 148 100 190 100`} class="flow-dash stroke-brand-accent/70" stroke-width="2" />
+            </>
+          ))}
+          <path d="M250 100 H 296" class="stroke-brand-accent" stroke-width="2" />
 
-          <div class="mt-8 border-t hairline pt-8">
-            <p class="text-sm leading-relaxed text-bone/85">{t.approach.promise}</p>
-          </div>
-        </div>
+          <g transform="rotate(-7 56 44)">
+            <rect x="10" y="22" width="92" height="44" rx="10" class="fill-ink-800 stroke-bone/15" />
+            <path d="M22 34h20v20h-20zM22 41h20M22 48h20M31 34v20" class="stroke-bone/45" stroke-width="1.5" />
+            <rect x="52" y="37" width="38" height="6" rx="3" class="fill-bone/30" />
+            <rect x="52" y="48" width="24" height="5" rx="2.5" class="fill-bone/15" />
+          </g>
+          <g transform="rotate(5 60 100)">
+            <rect x="14" y="78" width="92" height="44" rx="10" class="fill-ink-800 stroke-bone/15" />
+            <path
+              d="M24 92h20v12h-12l-5 5v-5h-3z"
+              class="stroke-bone/45"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <rect x="56" y="93" width="38" height="6" rx="3" class="fill-bone/30" />
+            <rect x="56" y="104" width="24" height="5" rx="2.5" class="fill-bone/15" />
+          </g>
+          <g transform="rotate(-4 54 156)">
+            <rect x="8" y="134" width="92" height="44" rx="10" class="fill-ink-800 stroke-bone/15" />
+            <path d="M20 148h20v15h-20zM20 148l10 8 10-8" class="stroke-bone/45" stroke-width="1.5" stroke-linejoin="round" />
+            <rect x="50" y="149" width="38" height="6" rx="3" class="fill-bone/30" />
+            <rect x="50" y="160" width="24" height="5" rx="2.5" class="fill-bone/15" />
+          </g>
+
+          <circle cx="220" cy="100" r="40" class="fill-brand-core stroke-brand-accent/30" />
+          <circle cx="220" cy="100" r="26" class="fill-brand-accent" />
+          <path
+            d="M220 86v28M207.9 93l24.2 14M207.9 107l24.2-14"
+            class="stroke-ink-950"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+
+          <rect x="296" y="44" width="116" height="112" rx="14" class="fill-ink-800 stroke-brand-accent/40" />
+          <rect x="310" y="58" width="48" height="7" rx="3.5" class="fill-bone/45" />
+          {[0, 1, 2].map((i) => (
+            <g>
+              <rect x="310" y={76 + i * 24} width="88" height="18" rx="6" class="fill-bone/[0.05]" />
+              <circle cx="321" cy={85 + i * 24} r="4" class="fill-brand-accent" />
+              <rect x="331" y={82 + i * 24} width={[52, 40, 46][i]} height="6" rx="3" class="fill-bone/25" />
+            </g>
+          ))}
+        </svg>
+
+        <p class="mt-10 border-t border-bone/15 pt-7 leading-relaxed text-bone/85">
+          {t.approach.promise}
+        </p>
       </div>
     </div>
   </div>

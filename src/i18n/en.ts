@@ -29,22 +29,13 @@ export const en: Content = {
     { label: 'FAQ', href: '#preguntas' },
   ],
 
-  sections: [
-    { label: 'Start', href: '#inicio' },
-    { label: 'Approach', href: '#enfoque' },
-    { label: 'Services', href: '#servicios' },
-    { label: 'Commitments', href: '#diferenciadores' },
-    { label: 'Process', href: '#proceso' },
-    { label: 'Engagements', href: '#modalidades' },
-    { label: 'FAQ', href: '#preguntas' },
-    { label: 'Contact', href: '#contacto' },
-  ],
 
   actions: {
     primary: 'Tell us about your project',
     whatsapp: 'Chat on WhatsApp',
     email: 'Send us an email',
     services: 'See what we build',
+    quote: 'Request a quote',
     skipToContent: 'Skip to content',
     menu: 'Menu',
     closeMenu: 'Close',
@@ -56,7 +47,7 @@ export const en: Content = {
       left: 'Software and technology solutions',
       right: 'Clients in any country',
     },
-    headline: 'Digital solutions built with <em>ingenuity</em> to grow your business',
+    lines: ['Digital ingenuity for', 'real problems'],
     standfirst:
       'At Globin we design and build software, mobile apps, automations and cloud solutions shaped around what your company actually needs.',
   },
@@ -222,6 +213,7 @@ export const en: Content = {
         id: 'acompanamiento',
         kicker: 'Engagement B',
         name: 'Monthly support',
+        ribbon: 'Month to month',
         summary: 'For when the solution is already live and needs to evolve month by month.',
         items: [
           'Maintenance',

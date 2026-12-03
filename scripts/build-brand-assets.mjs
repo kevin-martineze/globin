@@ -26,9 +26,18 @@ const master = resolve(root, 'src/assets/brand/globin-logo.png');
 const BG = { r: 9, g: 16, b: 22 };
 /** How fast a pixel becomes opaque as it separates from the background. */
 const ALPHA_GAIN = 5;
+/**
+ * Distance below which a pixel is still background. The master's backdrop is
+ * not perfectly flat — compression noise puts most of it 2–4 steps off BG —
+ * and without a floor that noise becomes a 10–20 alpha haze over the whole
+ * square. Invisible on the old dark page; a grey tile on the white one.
+ */
+const NOISE_FLOOR = 4;
 
-/** Page background, so the opaque assets (favicons, share card) match the site. */
+/** Dark ground of the share card. */
 const INK = '#091016';
+/** Page background, for the one icon that has to be opaque. */
+const PAPER = '#ffffff';
 
 async function transparentMark() {
   const { data, info } = await sharp(master).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -39,7 +48,7 @@ async function transparentMark() {
       Math.abs(data[i + 1] - BG.g),
       Math.abs(data[i + 2] - BG.b),
     );
-    data[i + 3] = Math.min(255, distance * ALPHA_GAIN);
+    data[i + 3] = Math.min(255, Math.max(0, distance - NOISE_FLOOR) * ALPHA_GAIN);
   }
 
   return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
@@ -58,26 +67,39 @@ async function transparentMark() {
 async function main() {
   const mark = await transparentMark();
 
-  await sharp(mark).toFile(resolve(root, 'src/assets/brand/globin-mark.png'));
+  await sharp(mark).toFile(resolve(root, 'src/assets/brand/globin-mark-alpha.png'));
 
-  // Favicons. The dark plate is deliberate: a transparent favicon disappears
-  // against the browser's own dark chrome.
-  for (const size of [32, 180, 192, 512]) {
-    const name = size === 180 ? 'apple-touch-icon.png' : `favicon-${size}.png`;
-    await sharp({
-      create: { width: size, height: size, channels: 4, background: INK },
-    })
-      .composite([
-        {
-          input: await sharp(mark)
-            .resize(Math.round(size * 0.96), Math.round(size * 0.96))
-            .toBuffer(),
-          gravity: 'center',
-        },
-      ])
+  // Favicons: the mark alone on transparency. They used to sit on a dark
+  // plate, which read as a black square once the site turned white. The mark's
+  // teal and silver hold up on dark browser chrome too. Trimmed first, so the
+  // master's empty margin does not shrink it inside a 32px tab.
+  const trimmed = await sharp(mark).trim({ threshold: 8 }).toBuffer();
+  const clear = { r: 0, g: 0, b: 0, alpha: 0 };
+
+  for (const size of [32, 192, 512]) {
+    await sharp(trimmed)
+      .resize(size, size, { fit: 'contain', background: clear })
       .png()
-      .toFile(resolve(root, 'public', name));
+      .toFile(resolve(root, 'public', `favicon-${size}.png`));
   }
+
+  // The home-screen icon is the exception: iOS fills transparency with black,
+  // so it gets the page's white, with the margin Apple's icon grid expects.
+  const touch = 180;
+  const inset = Math.round(touch * 0.72);
+  await sharp({
+    create: { width: touch, height: touch, channels: 4, background: PAPER },
+  })
+    .composite([
+      {
+        input: await sharp(trimmed)
+          .resize(inset, inset, { fit: 'contain', background: clear })
+          .toBuffer(),
+        gravity: 'center',
+      },
+    ])
+    .png()
+    .toFile(resolve(root, 'public/apple-touch-icon.png'));
 
   // Share card. No text: the only typeface that would be on-brand is the
   // self-hosted variable font, which this renderer cannot embed, and a share

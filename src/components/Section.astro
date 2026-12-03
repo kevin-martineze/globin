@@ -1,62 +1,43 @@
 ---
 /**
- * The section shell.
- *
- * The numbered eyebrow that used to open every block is gone — the fixed index
- * rail carries the running order now, and printing it twice was the loudest
- * thing this layout had borrowed from elsewhere.
- *
- * What replaces it is the grid: a narrow label column and a wide content
- * column, offset from each other. Headings sit in the wide column and the label
- * hangs in the margin beside them, which is how a reference book sets a
- * section and not how a landing template does.
+ * Section head: the label chip, the display title and the standfirst, with an
+ * optional action on the right (`slot="aside"`). The body goes in the default
+ * slot. Sections whose layout does not start with a head of this shape (the
+ * hero, the problem block, the bento, the contact band) do not use it.
  */
 interface Props {
-  /** Anchor target. Must match an entry in `sections` (data/site.ts). */
+  /** Anchor target. Must match an `href` in `nav` (src/i18n) when linked. */
   id: string;
-  /** Margin label — a noun, not a sentence. */
   label: string;
-  /** Headline. `<br />` allowed; SplitText animates per line. */
+  /** Headline. `<br />` allowed. Keep it short: it is set in capitals. */
   title?: string;
-  /** Optional standfirst. */
   intro?: string;
-  /** Vertical rhythm. `tight` for stacked sections that belong together. */
-  space?: 'default' | 'tight';
   class?: string;
 }
 
-const { id, label, title, intro, space = 'default', class: className } = Astro.props;
+const { id, label, title, intro, class: className } = Astro.props;
+const hasAside = Astro.slots.has('aside');
 ---
 
-<section
-  id={id}
-  class:list={['relative', space === 'tight' ? 'py-16 lg:py-24' : 'py-24 lg:py-36', className]}
->
+<section id={id} class:list={['relative scroll-mt-24 py-20 lg:py-32', className]}>
   <div class="shell">
-    <div class="grid gap-6 lg:grid-cols-12 lg:gap-10">
-      <p class="eyebrow lg:col-span-3 lg:pt-3" data-reveal="fade">{label}</p>
-
-      <div class="lg:col-span-9">
+    <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-3xl">
+        <p class="label">{label}</p>
         {
           title && (
             <h2
-              class="display max-w-[18ch] text-[clamp(2.1rem,4.6vw,4.2rem)] text-bone"
-              data-split
+              class="display mt-6 text-[clamp(2rem,4.4vw,3.75rem)] text-ink-950"
               set:html={title}
             />
           )
         }
-        {
-          intro && (
-            <p class="mt-6 max-w-2xl text-base leading-relaxed text-muted" data-reveal>
-              {intro}
-            </p>
-          )
-        }
+        {intro && <p class="mt-6 max-w-[60ch] text-base leading-relaxed text-slate lg:text-lg">{intro}</p>}
       </div>
+      {hasAside && <div class="shrink-0"><slot name="aside" /></div>}
     </div>
 
-    <div class="mt-14 lg:mt-16">
+    <div class="mt-12 lg:mt-16">
       <slot />
     </div>
   </div>

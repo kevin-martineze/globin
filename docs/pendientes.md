@@ -46,15 +46,16 @@ Qué hace falta, una pieza por generación:
 
 ## Mejora la conversión
 
-- [ ] **Colores y tipografías definitivos.** La paleta ya está muestreada del
-      logo (teal #389888, fondo #091016). Si la identidad define otros valores,
-      se resamplea el bloque `@theme` de `src/styles/global.css` y nada más: los
-      componentes solo referencian roles.
-      Tipografía provisional: titulares en Newsreader (serif) y texto en
-      Instrument Sans. El brief (§11) pide "una sans serif moderna y legible"; el
-      cuerpo la cumple, pero la serif en titulares es una decisión propia que
-      falta confirmar con el cliente. Volver a una sans es cambiar
-      `--font-display` en `@theme`.
+- [ ] **Colores y tipografías definitivos.** Rediseño de diciembre de 2026:
+      página clara al estilo de la referencia elegida (desarrollados.com.ar),
+      con la paleta muestreada del logo (teal de la esfera, plateado de las
+      cintas y #091016 como tinta) y Plus Jakarta Sans en toda la página,
+      elegida por el dueño. Falta confirmarlo con la identidad final: si define
+      otros valores, se resamplea el bloque `@theme` de `src/styles/global.css`
+      y nada más, porque los componentes solo referencian roles. La guía
+      interna en `/estilo` muestra todos los tokens.
+      El brief (§11) pedía una página oscura; el cambio a fondo blanco es
+      decisión del dueño en el rediseño.
 - [ ] **Equipo.** El brief deja pendiente "nombre y perfil de los fundadores".
       Con nombres, rol y foto se puede añadir la sección de equipo, que el propio
       brief nombra como señal de confianza (§9).

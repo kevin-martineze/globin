@@ -6,253 +6,269 @@ import { useContent, toLang, localePath } from '../i18n';
 import LanguageSwitch from './LanguageSwitch.astro';
 
 /**
- * Masthead, not a navbar.
+ * Header, ported from 21st.dev's "Morphing Scroll Navbar" (React) to a plain
+ * Astro component with a few lines of script — the site ships no framework.
  *
- * The bar this replaces was the page's most borrowed component: mark on the
- * left, sans-serif links in the middle, a globe pill and a filled white capsule
- * on the right. That is the default shape of every software landing, and the
- * white capsule in particular was the loudest thing on the screen while the
- * brand's own accent sat unused two rows down.
+ * Three states, all driven by classes the script sets on scroll:
+ * - at the top it is a full-width bar aligned to the page shell, no surface;
+ * - once you scroll it lifts into a floating capsule with a blurred surface;
+ * - while you keep scrolling *down* the capsule narrows and folds the links
+ *   away, and scrolling up restores them before you reach the top. Reading down
+ *   gets the screen back; reaching for the nav gets the nav back.
  *
- * This is set as a masthead instead, which is the idiom the rest of the page
- * already commits to: the site is one long document with an index rail in the
- * margin, so its head is a plate — brand and controls on one line, a rule, and
- * the running order spread edge to edge underneath. The links are set in mono
- * micro-caps and each one carries a graduation that grows on hover, which is
- * the same gesture as the index rail's tick and the service sheet's. The page
- * has one hover vocabulary and this is now part of it.
+ * A 2px teal bar across the top tracks reading progress, and the link for the
+ * section under the upper third of the viewport is marked `aria-current`.
  *
- * Scrolling past the hero reconfigures the plate into a single compact line
- * (`grid-template-areas` does the move, so the markup order never changes) and
- * drops the wordmark. The switch is discrete on purpose: it reads as the head
- * settling into a running header, which is what it is.
- *
- * The mobile panel is a sibling of `<header>`, not a child. `backdrop-filter`
- * on the stuck header makes it a containing block for fixed descendants, which
- * would trap a full-screen panel inside the bar the moment you scrolled.
+ * The mobile panel is a sibling of `<header>`, not a child: `backdrop-filter`
+ * on the capsule makes it the containing block for fixed descendants, which
+ * would trap a full-screen panel inside the bar.
  */
 const lang = toLang(Astro.currentLocale);
 const t = useContent(lang);
 ---
 
-<header
-  data-header
-  class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500"
->
-  <div class="shell">
-    <div class="masthead">
-      <a
-        href={localePath(lang)}
-        class="brand flex items-center"
-        aria-label={t.actions.homeLabel}
-      >
-        {/* The link already names itself with aria-label, so both the mark and the
-            wordmark are decorative here — otherwise a screen reader announces the
-            brand name three times over. */}
-        <Image
-          src={brand.mark.src}
-          alt=""
-          aria-hidden="true"
-          widths={[44, 88]}
-          sizes="44px"
-          loading="eager"
-          class="mark shrink-0 object-contain"
-        />
-        <span
-          class="wordmark display-tight pl-3 text-base leading-[1.15] tracking-[0.14em] text-bone"
-          aria-hidden="true"
-        >
-          {site.name}
-        </span>
+<div class="msn-progress" data-progress aria-hidden="true"></div>
+
+<header data-header class="msn-nav">
+  <div class="msn-shell">
+    <a href={localePath(lang)} class="msn-brand" aria-label={t.actions.homeLabel}>
+      {/* The link names itself with aria-label, so mark and wordmark are both
+          decorative here — otherwise the brand is announced twice. */}
+      <Image
+        src={brand.mark.src}
+        alt=""
+        aria-hidden="true"
+        widths={[40, 80]}
+        sizes="40px"
+        loading="eager"
+        class="size-9 shrink-0 object-contain"
+      />
+      <span aria-hidden="true">{site.name}</span>
+    </a>
+
+    <nav aria-label={t.footer.navLabel} class="msn-links">
+      {t.nav.map((item) => <a href={item.href} data-nav-link={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-3 sm:gap-5">
+      <div class="hidden sm:block">
+        <LanguageSwitch />
+      </div>
+
+      <a href={site.ctaHref} class="msn-cta hidden md:inline-flex">
+        {t.actions.primary}
       </a>
 
-      <nav aria-label={t.footer.navLabel} class="masthead-nav hidden lg:flex">
-        {
-          t.nav.map((item) => (
-            <a
-              href={item.href}
-              class="eyebrow group flex items-center gap-2.5 transition-colors duration-300 hover:text-bone"
-            >
-              <span
-                class="h-px w-4 bg-bone/25 transition-[width,background-color] duration-500 ease-[var(--ease-out-expo)] group-hover:w-8 group-hover:bg-brand-accent"
-                aria-hidden="true"
-              />
-              {item.label}
-            </a>
-          ))
-        }
-      </nav>
-
-      <div class="controls flex items-center gap-4 lg:gap-6">
-        <div class="hidden sm:block">
-          <LanguageSwitch />
-        </div>
-
-        {/* The accent, not a white slab: the hero already owns the solid teal
-            call to action, so the persistent one is its outline. The fill wipes
-            down from above on hover — the one flourish the head gets. */}
-        <a
-          href={site.ctaHref}
-          class="group relative hidden overflow-hidden rounded-full border border-brand-accent/45 px-5 py-2.5 text-sm text-bone transition-colors duration-500 hover:border-brand-accent md:block"
-        >
-          <span
-            class="absolute inset-0 -translate-y-full bg-brand-accent transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-y-0"
-          ></span>
-          <span class="relative transition-colors duration-300 group-hover:text-ink-950">
-            {t.actions.primary}
-          </span>
-        </a>
-
-        {/* Labelled, not a bare circle with three lines in it: the label is the
-            button's accessible name and it says which of the two states you are
-            about to get. The rules cross into a close mark when it is open. */}
-        <button
-          type="button"
-          data-menu-toggle
-          aria-expanded="false"
-          aria-controls="menu-movil"
-          class="menu-toggle eyebrow flex items-center gap-2.5 text-bone lg:hidden"
-        >
-          <span data-menu-label>{t.actions.menu}</span>
-          <span class="bars relative block h-3 w-4" aria-hidden="true">
-            <span></span>
-            <span></span>
-          </span>
-        </button>
-      </div>
+      {/* Labelled, not a bare icon: the label is the button's accessible name and
+          it says which of the two states you are about to get. */}
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        class="menu-toggle flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-sm font-semibold lg:hidden"
+      >
+        <span data-menu-label>{t.actions.menu}</span>
+        <span class="bars relative block h-3 w-4" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
     </div>
   </div>
 </header>
 
 {/* `data-lenis-prevent` keeps the smooth scroller from moving the page under an
-    open panel, which is the whole of the scroll lock — no class on <html>, and
-    nothing to leave behind if the panel is closed by a navigation. */}
+    open panel, which is the whole of the scroll lock. */}
 <div
   id="menu-movil"
   data-menu-panel
   data-lenis-prevent
   data-close-label={t.actions.closeMenu}
   hidden
-  class="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-ink-950/98 pt-24 backdrop-blur-xl lg:hidden"
+  class="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-paper pt-24 lg:hidden"
 >
   <nav aria-label={t.footer.navLabel} class="shell flex flex-1 flex-col justify-center py-6">
     {
-      t.nav.map((item, index) => (
-        <a href={item.href} class="group flex items-baseline gap-5 border-b hairline py-5">
-          <span class="text-xs text-brand-accent/70 tabular-nums">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span class="display-tight text-[clamp(1.8rem,8.5vw,2.6rem)] text-bone">
-            {item.label}
-          </span>
+      t.nav.map((item) => (
+        <a href={item.href} class="display border-b border-line py-5 text-[clamp(1.7rem,8vw,2.4rem)]">
+          {item.label}
         </a>
       ))
     }
   </nav>
 
-  <div class="shell flex items-center justify-between gap-4 border-t hairline py-7">
+  <div class="shell flex flex-wrap items-center justify-between gap-4 border-t border-line py-7">
     <LanguageSwitch />
-    <a
-      href={site.ctaHref}
-      class="rounded-full border border-brand-accent/45 px-5 py-2.5 text-sm text-bone"
-    >
-      {t.actions.primary}
-    </a>
+    <a href={site.ctaHref} class="msn-cta inline-flex">{t.actions.primary}</a>
   </div>
 </div>
 
 <style>
-  /* Layout lives here rather than in utilities because the stuck state moves
-     the nav between rows, and `grid-template-areas` is the only thing that can
-     do that without reordering the markup. */
-  .masthead {
-    display: grid;
-    grid-template-areas: 'brand controls';
-    grid-template-columns: auto 1fr;
+  .msn-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 2px;
+    background: var(--color-brand-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+  }
+
+  .msn-nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transition: padding 0.38s ease;
+  }
+
+  /* The shell at rest is the page shell, so the brand and the CTA line up
+     with the hero's edges. Floating, it detaches into a capsule. */
+  .msn-shell {
+    pointer-events: auto;
+    display: flex;
     align-items: center;
-    padding-block: 1.15rem;
-    transition: padding-block 0.5s var(--ease-out-expo);
-  }
-
-  .brand {
-    grid-area: brand;
-  }
-
-  .controls {
-    grid-area: controls;
-    justify-self: end;
-  }
-
-  .masthead-nav {
-    grid-area: nav;
-  }
-
-  .mark {
-    width: 2.75rem;
-    height: 2.75rem;
-    transition: width 0.5s var(--ease-out-expo), height 0.5s var(--ease-out-expo);
-  }
-
-  /* Collapsed by width, not by display: the padding is inside the box, so the
-     gap to the mark closes with it and nothing has to be animated twice. */
-  .wordmark {
-    max-width: 8rem;
-    overflow: hidden;
-    white-space: nowrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 96rem;
+    height: 5rem;
+    margin-top: 0;
+    padding-inline: var(--gutter);
+    border: 1px solid transparent;
+    border-radius: 1.4rem;
+    background: transparent;
     transition:
-      max-width 0.5s var(--ease-out-expo),
-      opacity 0.3s var(--ease-out-expo);
+      max-width 0.5s cubic-bezier(0.34, 1.32, 0.5, 1),
+      height 0.38s cubic-bezier(0.34, 1.2, 0.5, 1),
+      margin-top 0.38s ease,
+      padding 0.38s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .msn-nav.is-floating {
+    padding-inline: 0.75rem;
+  }
+
+  .msn-nav.is-floating .msn-shell {
+    max-width: 64rem;
+    height: 4rem;
+    margin-top: 0.75rem;
+    padding-inline: 1.1rem 0.5rem;
+    border-color: color-mix(in oklab, var(--color-ink-950) 9%, transparent);
+    /* Nearly opaque: over the dark bands a lighter mix turns grey and takes
+       the language switch's contrast with it. */
+    background: color-mix(in oklab, var(--color-paper) 92%, transparent);
+    backdrop-filter: saturate(170%) blur(16px);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, white 60%, transparent) inset,
+      0 14px 40px -22px color-mix(in oklab, var(--color-ink-950) 55%, transparent);
+  }
+
+  .msn-nav.is-compact .msn-shell {
+    max-width: 36rem;
+    height: 3.5rem;
+  }
+
+  .msn-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .msn-links {
+    display: none;
   }
 
   @media (min-width: 1024px) {
-    .masthead {
-      grid-template-areas:
-        'brand controls'
-        'nav nav';
-      padding-block: 1.4rem;
-      row-gap: 1.1rem;
-    }
-
-    /* Edge to edge: the running order reads as an index across the plate, not
-       as a cluster of links pushed to one side. */
-    .masthead-nav {
-      justify-content: space-between;
-      border-top: 1px solid var(--edge);
-      padding-top: 1.1rem;
-      transition: padding-top 0.5s var(--ease-out-expo);
-    }
-
-    [data-header].is-stuck .masthead {
-      grid-template-areas: 'brand nav controls';
-      grid-template-columns: auto 1fr auto;
-      padding-block: 0.8rem;
-      row-gap: 0;
-    }
-
-    [data-header].is-stuck .masthead-nav {
-      justify-content: center;
-      gap: 2.25rem;
-      border-top: 0;
-      padding-top: 0;
-    }
-
-    [data-header].is-stuck .wordmark {
-      max-width: 0;
-      opacity: 0;
-    }
-
-    [data-header].is-stuck .mark {
-      width: 2.25rem;
-      height: 2.25rem;
+    .msn-links {
+      display: flex;
+      gap: 2rem;
+      max-width: 40rem;
+      overflow: hidden;
+      /* Room for the underline, which sits below the text. */
+      padding-block: 0.4rem;
+      transition:
+        max-width 0.45s cubic-bezier(0.34, 1.2, 0.5, 1),
+        opacity 0.28s ease,
+        transform 0.3s ease,
+        gap 0.35s ease;
     }
   }
 
-  /* Applied by motion.ts once you scroll past the hero. Kept in CSS so the
-     header still reads correctly if JavaScript never boots. */
-  [data-header].is-stuck {
-    background-color: color-mix(in oklab, var(--color-ink-950) 72%, transparent);
-    backdrop-filter: blur(18px) saturate(1.2);
-    border-bottom: 1px solid var(--edge);
+  .msn-nav.is-compact .msn-links {
+    max-width: 0;
+    gap: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .msn-links a {
+    position: relative;
+    font-size: 0.9rem;
+    font-weight: 550;
+    white-space: nowrap;
+    color: var(--color-slate);
+    transition: color 0.15s ease;
+  }
+
+  .msn-links a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .msn-links a:hover,
+  .msn-links a[aria-current='location'] {
+    color: var(--color-ink-950);
+  }
+
+  .msn-links a:hover::after,
+  .msn-links a[aria-current='location']::after {
+    transform: scaleX(1);
+  }
+
+  .msn-cta {
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+    background: var(--color-ink-950);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-bone);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      height 0.38s ease;
+  }
+
+  .msn-cta:hover {
+    background: var(--color-brand-accent);
+    color: var(--color-ink-950);
+  }
+
+  .msn-nav.is-compact .msn-cta {
+    height: 2.5rem;
   }
 
   .bars span {
@@ -260,17 +276,17 @@ const t = useContent(lang);
     left: 0;
     display: block;
     width: 100%;
-    height: 1px;
+    height: 1.5px;
     background: currentColor;
     transition: transform 0.45s var(--ease-out-expo);
   }
 
   .bars span:first-child {
-    top: 0.25rem;
+    top: 0.2rem;
   }
 
   .bars span:last-child {
-    bottom: 0.25rem;
+    bottom: 0.2rem;
   }
 
   [data-menu-toggle][aria-expanded='true'] .bars span:first-child {
@@ -289,21 +305,75 @@ const t = useContent(lang);
 </style>
 
 <script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const progressBar = document.querySelector<HTMLElement>('[data-progress]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+
+  // Section ids from the nav itself, so the tracking cannot list a section the
+  // nav does not link to.
+  const sections = links
+    .map((link) => ({ link, el: document.getElementById((link.dataset.navLink ?? '').slice(1)) }))
+    .filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(item.el));
+
+  let lastY = window.scrollY;
+  let direction: 'up' | 'down' = 'up';
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    const y = window.scrollY;
+    const delta = y - lastY;
+    if (delta > 4) direction = 'down';
+    else if (delta < -4) direction = 'up';
+    lastY = y;
+
+    const floating = y > 8;
+    header?.classList.toggle('is-floating', floating);
+    header?.classList.toggle('is-compact', floating && direction === 'down' && y > 320);
+
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, y / max)) : 0})`;
+    }
+
+    // The section whose top has passed a third of the way down the viewport.
+    const marker = y + window.innerHeight * 0.34;
+    let active: HTMLAnchorElement | null = null;
+    for (const { link, el } of sections) {
+      if (el.getBoundingClientRect().top + y <= marker) active = link;
+    }
+    for (const { link } of sections) {
+      if (link === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  update();
+
+  // Mobile menu.
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const label = document.querySelector<HTMLElement>('[data-menu-label]');
   const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
 
   if (toggle && panel) {
-    // Read once from the markup so the two states stay translated by the
+    // Read once from the markup so both states stay translated by the
     // `Content` interface rather than by a string in here.
     const labels = { open: label?.textContent ?? '', close: panel.dataset.closeLabel ?? '' };
 
-    const setOpen = (open: boolean) => {
+    const setOpen = (open: boolean, returnFocus = true) => {
       toggle.setAttribute('aria-expanded', String(open));
       panel.hidden = !open;
       if (label) label.textContent = open ? labels.close : labels.open;
       if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
-      else toggle.focus();
+      else if (returnFocus) toggle.focus();
     };
 
     toggle.addEventListener('click', () => {
@@ -311,11 +381,7 @@ const t = useContent(lang);
     });
 
     panel.querySelectorAll('a').forEach((link) =>
-      link.addEventListener('click', () => {
-        toggle.setAttribute('aria-expanded', 'false');
-        panel.hidden = true;
-        if (label) label.textContent = labels.open;
-      }),
+      link.addEventListener('click', () => setOpen(false, false)),
     );
 
     document.addEventListener('keydown', (event) => {

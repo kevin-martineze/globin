@@ -13,7 +13,7 @@
  * Decorative images (background texture, anything the copy already describes)
  * take `alt=""` plus `aria-hidden="true"` instead of a description.
  */
-import mark from '../assets/brand/globin-mark.png';
+import mark from '../assets/brand/globin-mark-alpha.png';
 
 export type MediaEntry = {
   src: ImageMetadata;

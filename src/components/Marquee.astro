@@ -1,8 +1,16 @@
 ---
+import Asterisk from './Asterisk.astro';
+
 /**
- * Seamless ticker. The track is duplicated in the markup and motion.ts moves it
- * -50%, which lands exactly on the start of the copy — that is what makes the
- * loop seamless, so the duplicate is required, not decorative.
+ * Giant ticker, after the reference's oversized marquee: the brand attributes
+ * (brief §10) set in capitals at billboard size, in the ribbons' silver, with a
+ * teal asterisk between them. A ticker of adjectives is only defensible when
+ * the adjectives are the client's own — these are.
+ *
+ * The track is duplicated in the markup and motion.ts moves it -50%, which
+ * lands exactly on the start of the copy — that is what makes the loop
+ * seamless, so the duplicate is required, not decorative. The whole strip is
+ * decorative (`aria-hidden`); the same words are not information anywhere.
  */
 interface Props {
   items: readonly string[];
@@ -18,15 +26,15 @@ const track = [...items, ...items];
 <div
   data-marquee={speed}
   data-marquee-direction={direction}
-  class="mask-fade-x overflow-hidden border-y hairline py-6"
+  class="overflow-hidden py-6 lg:py-10"
   aria-hidden="true"
 >
-  <div data-marquee-track class="flex w-max items-center gap-10">
+  <div data-marquee-track class="flex w-max items-center">
     {
       track.map((item) => (
-        <span class="display-tight flex items-center gap-10 text-xl whitespace-nowrap text-bone/70">
+        <span class="display flex items-center text-[clamp(3.5rem,10vw,9.5rem)] leading-none whitespace-nowrap text-brand-spark">
           {item}
-          <span class="size-1.5 rounded-full bg-brand-accent" />
+          <Asterisk class="mx-[0.35em] !size-[0.42em]" />
         </span>
       ))
     }
