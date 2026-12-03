@@ -14,6 +14,10 @@
  * take `alt=""` plus `aria-hidden="true"` instead of a description.
  */
 import mark from '../assets/brand/globin-mark-alpha.png';
+import appStoreEs from '../assets/stores/app-store-es.svg';
+import appStoreEn from '../assets/stores/app-store-en.svg';
+import googlePlayEs from '../assets/stores/google-play-es.png';
+import googlePlayEn from '../assets/stores/google-play-en.png';
 
 export type MediaEntry = {
   src: ImageMetadata;
@@ -47,3 +51,15 @@ export const brand = {
 
 /** TODO(brief): photography, if any is ever supplied. */
 export const photos: Record<string, MediaEntry> = {};
+
+/**
+ * Official store badges, one set per language (StoreBadges.astro). Apple's are
+ * the SVGs from its marketing tools as served; Google's PNGs are cropped to the
+ * badge, removing only the transparent clear space they ship with so both
+ * badges share a height. Alt text is the badge's wording, kept in the copy
+ * files with the rest of the page's text.
+ */
+export const storeBadges = {
+  es: { appStore: appStoreEs, googlePlay: googlePlayEs },
+  en: { appStore: appStoreEn, googlePlay: googlePlayEn },
+} as const satisfies Record<string, { appStore: ImageMetadata; googlePlay: ImageMetadata }>;
