@@ -5,6 +5,7 @@ import Section from './Section.astro';
 import Button from './Button.astro';
 import Icon, { type IconName } from './Icon.astro';
 import ServiceVisual from './ServiceVisual.astro';
+import StoreBadges from './StoreBadges.astro';
 
 /**
  * Services, ported from 21st.dev's "Services 02" (React) to Astro.
@@ -113,6 +114,15 @@ const items = t.services.items;
                     <li class="chip bg-mist">{term}</li>
                   ))}
                 </ul>
+                {service.stores && (
+                  <StoreBadges
+                    class="mt-5"
+                    service={service.name}
+                    href={site.ctaHref}
+                    action={t.actions.quote}
+                    {...t.services.stores}
+                  />
+                )}
               </div>
 
               <a

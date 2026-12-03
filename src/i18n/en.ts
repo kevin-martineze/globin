@@ -91,6 +91,7 @@ export const en: Content = {
         summary:
           'Apps for Android, iOS or both, with a consistent experience and room to grow.',
         detail: 'Android · iOS · Cross-platform',
+        stores: true,
         featured: true,
       },
       {
@@ -122,6 +123,10 @@ export const en: Content = {
         detail: 'Corrective maintenance · Monitoring · New features',
       },
     ],
+    stores: {
+      appStore: 'Download on the App Store',
+      googlePlay: 'Get it on Google Play',
+    },
   },
 
   differentiators: {

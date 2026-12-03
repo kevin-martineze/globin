@@ -87,6 +87,7 @@ export const es: Content = {
           'Apps para Android, iOS o ambas plataformas, con una experiencia coherente y preparada para crecer.',
         detail: 'Android · iOS · Multiplataforma',
         featured: true,
+        stores: true,
       },
       {
         id: 'web-ecommerce',
@@ -117,6 +118,10 @@ export const es: Content = {
         detail: 'Mantenimiento correctivo · Monitoreo · Nuevas funcionalidades',
       },
     ],
+    stores: {
+      appStore: 'Descárgalo en el App Store',
+      googlePlay: 'Descargar en Google Play',
+    },
   },
 
   differentiators: {

@@ -52,7 +52,7 @@ del producto.
 ## 3. Servicios
 
 - **Desarrollo de software a medida** — aplicaciones y plataformas diseñadas según los procesos, objetivos y necesidades específicas de cada empresa.
-- **Aplicaciones móviles** — Android, iOS o ambas, con una experiencia coherente y preparada para crecer.
+- **Aplicaciones móviles** — Android, iOS o ambas, con una experiencia coherente y preparada para crecer. Que los clientes tengan su app en cada tienda (App Store y Google Play). *(Agregado por el dueño, 3 de diciembre de 2026.)*
 - **Desarrollo web y ecommerce** — sitios web, portales empresariales, plataformas digitales y tiendas en línea orientadas a captar clientes o facilitar operaciones.
 - **Backend, APIs e integraciones** — servicios backend, APIs e integraciones entre sistemas para conectar herramientas y centralizar información.
 - **Automatización de procesos** — digitalización de tareas repetitivas para reducir errores, ahorrar tiempo y mejorar la eficiencia operativa.

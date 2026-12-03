@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { toLang } from '../i18n';
+import { storeBadges } from '../data/media';
+
+/**
+ * The official App Store and Google Play badges under the mobile apps service,
+ * in each store's own artwork and the visitor's language — the owner asked for
+ * the originals rather than a drawn version.
+ *
+ * Both stores reserve these badges for linking to a published app's listing,
+ * and Globin has no app of its own to list. They link to the contact form with
+ * the service preselected instead (ContactForm.astro reads
+ * `data-pick-service`). Revisit if the stores' guidelines are ever enforced
+ * against the site.
+ *
+ * The badge's own wording is the alt text, so the accessible name starts with
+ * what is visible; where the link really goes follows it for screen readers.
+ */
+interface Props {
+  /** Service name, as the contact form's select lists it. */
+  service: string;
+  /** Badge wording, used as alt text. */
+  appStore: string;
+  googlePlay: string;
+  /** Where the link actually goes, read after the badge's wording. */
+  action: string;
+  href: string;
+  class?: string;
+}
+
+const { service, appStore, googlePlay, action, href, class: className } = Astro.props;
+const badges = storeBadges[toLang(Astro.currentLocale)];
+
+const stores = [
+  { src: badges.appStore, alt: appStore },
+  { src: badges.googlePlay, alt: googlePlay },
+];
+---
+
+<ul class:list={['flex flex-wrap items-center gap-3', className]}>
+  {
+    stores.map((store) => (
+      <li>
+        <a href={href} data-pick-service={service} class="store-badge">
+          <Image src={store.src} alt={store.alt} height={96} />
+          <span class="sr-only">{`: ${action}`}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .store-badge {
+    display: block;
+    border-radius: 0.6rem;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+
+  .store-badge:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Size in a scoped rule, not utilities: Astro's image layer sets
+     `height: auto` and is declared after Tailwind's, so it would win. One
+     height for both badges; Apple's guide puts the floor at 40px on screen. */
+  .store-badge :global(img) {
+    height: 3rem;
+    width: auto;
+  }
+</style>

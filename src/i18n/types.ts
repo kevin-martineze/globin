@@ -22,6 +22,8 @@ export interface Service {
   detail: string;
   /** Two services lead the sheet; the brief asks for uneven prominence (§9). */
   featured?: boolean;
+  /** Shows the App Store and Google Play badges under the row (brief §3). */
+  stores?: boolean;
 }
 
 export interface Phase {
@@ -109,6 +111,14 @@ export interface Content {
     title: string;
     intro: string;
     items: Service[];
+    /**
+     * Alt text for the official store badges (StoreBadges.astro): each badge's
+     * own wording in this language, exactly as its artwork reads.
+     */
+    stores: {
+      appStore: string;
+      googlePlay: string;
+    };
   };
 
   differentiators: {
